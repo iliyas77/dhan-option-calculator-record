@@ -1,0 +1,15 @@
+{
+  "name": "dhan-option-calculator-record",
+  "version": "1.0.0",
+  "description": "Option brokerage/P&L calculator and trade record journal backed by Firebase Cloud Firestore.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node build.js",
+    "deploy": "npm run build && firebase deploy --only hosting",
+    "test": "node test/verify.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

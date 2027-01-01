@@ -1,0 +1,3865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dhan Option Calculator &amp; Trade Record</title>
+  <style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --accent: #0f62fe;
+  --accent-soft: #eff6ff;
+  --accent-hover: #0353e9;
+  --profit: #059669;
+  --profit-bg: #ecfdf5;
+  --loss: #dc2626;
+  --loss-bg: #fef2f2;
+  --shadow: 0 2px 8px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Mobile-First App Shell */
+.app-shell {
+  width: 100%;
+  max-width: 540px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 14px 12px calc(92px + env(safe-area-inset-bottom));
+}
+
+/* Header */
+.topbar {
+  margin-bottom: 12px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), #059669);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 19px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.brand-subtitle {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  min-height: 42px;
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  font-family: inherit;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.btn-ghost:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Panel & Toolbar */
+.workspace {
+  display: block;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.panel-hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* Date Navigation & Recorded Day Pills */
+.date-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.date-nav {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.date-input-wrap {
+  min-width: 0;
+}
+
+.date-step-btn,
+.date-today-btn {
+  min-height: 42px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.date-step-btn {
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.date-today-btn {
+  padding: 0 12px;
+  font-size: 13px;
+  white-space: nowrap;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.date-step-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+.date-today-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.date-today-btn.is-today {
+  background: var(--accent-soft);
+  border-color: rgba(15, 98, 254, 0.35);
+  color: var(--accent);
+}
+
+.date-today-btn.is-today:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.date-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.recorded-days-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.recorded-days-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.day-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.day-pill:hover {
+  border-color: var(--accent);
+}
+
+.day-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.day-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.day-pill-dot.profit {
+  background: var(--profit);
+}
+
+.day-pill-dot.loss {
+  background: var(--loss);
+}
+
+.day-pill.active .day-pill-dot {
+  background: #ffffff;
+}
+
+.day-pill-count {
+  opacity: 0.78;
+  font-size: 11px;
+}
+
+/* Day Total Summary Card */
+.day-summary-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 13px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.day-summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.day-summary-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.day-summary-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.day-summary-date {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.day-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.day-summary-pnl {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.day-summary-pnl-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.day-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Multi-Buy & Multi-Sell Form Legs */
+.legs-section {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px;
+  margin-bottom: 12px;
+}
+
+.legs-section.buy-section {
+  border-left: 3px solid var(--profit);
+}
+
+.legs-section.sell-section {
+  border-left: 3px solid var(--loss);
+}
+
+.legs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.legs-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.legs-summary {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.btn-mini {
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-mini:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.legs-col-labels {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.3fr) 34px;
+  gap: 6px;
+  padding: 0 2px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.legs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.leg-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.3fr) 34px;
+  align-items: center;
+  gap: 6px;
+}
+
+.leg-index {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.leg-row input {
+  min-height: 38px;
+  padding: 6px 9px;
+  background: var(--surface);
+}
+
+.leg-remove-btn {
+  width: 34px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--loss);
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.leg-remove-btn:hover:not(:disabled) {
+  background: var(--loss-bg);
+  border-color: var(--loss);
+}
+
+.leg-remove-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  color: var(--text-muted);
+}
+
+.qty-mismatch-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.qty-mismatch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.live-calc-preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 11px;
+  margin-bottom: 12px;
+}
+
+.live-calc-item {
+  min-width: 0;
+}
+
+.live-calc-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.live-calc-val {
+  margin-top: 2px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* Trade Card Multi-Leg Breakdown Strip */
+.meta-pill-accent {
+  background: var(--accent-soft);
+  border-color: rgba(15, 98, 254, 0.3);
+  color: var(--accent);
+}
+
+.trade-legs-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 9px;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+
+.trade-legs-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.legs-tag {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 5px;
+  text-transform: uppercase;
+}
+
+.legs-tag.buy {
+  background: var(--profit-bg);
+  color: var(--profit);
+}
+
+.legs-tag.sell {
+  background: var(--loss-bg);
+  color: var(--loss);
+}
+
+.legs-items {
+  color: var(--text);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.search-wrap {
+  width: 100%;
+}
+
+.filter-selects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Inputs (16px prevents mobile Safari auto-zoom) */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="search"],
+select,
+textarea {
+  width: 100%;
+  min-height: 42px;
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 16px;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+input[readonly],
+input:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+/* Form Layout */
+.form-row {
+  margin-bottom: 12px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Segmented buttons */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  min-height: 42px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 7px;
+  padding: 7px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.seg-btn[data-option-type="CALL"].active {
+  background: var(--profit-bg);
+  color: var(--profit);
+}
+
+.seg-btn[data-option-type="PUT"].active {
+  background: var(--loss-bg);
+  color: var(--loss);
+}
+
+/* Mobile Trade Cards */
+.trade-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trade-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trade-card.is-expanded {
+  border-color: rgba(15, 98, 254, 0.35);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.trade-card-toggle {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 13px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.trade-card-toggle:hover {
+  background: var(--surface-alt);
+}
+
+.trade-card-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.trade-card.is-expanded .trade-card-toggle {
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.trade-card-summary-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.trade-card-chevron {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.trade-card.is-expanded .trade-card-chevron {
+  transform: rotate(180deg);
+  background: var(--accent-soft);
+  border-color: rgba(15, 98, 254, 0.3);
+  color: var(--accent);
+}
+
+.trade-card-details {
+  padding: 0 14px 14px;
+}
+
+.trade-card-identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.contract-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.opt-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.opt-tag.call {
+  background: var(--profit-bg);
+  color: var(--profit);
+}
+
+.opt-tag.put {
+  background: var(--loss-bg);
+  color: var(--loss);
+}
+
+.trade-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.trade-card-pnl {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.net-pnl-big {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.gross-pnl-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.trade-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.metric-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  min-width: 0;
+  text-align: left;
+  font-family: inherit;
+}
+
+.metric-box-btn {
+  width: 100%;
+  cursor: pointer;
+  border-color: rgba(15, 98, 254, 0.35);
+  background: var(--accent-soft);
+  transition: transform 0.08s ease, border-color 0.15s ease;
+}
+
+.metric-box-btn:hover {
+  border-color: var(--accent);
+}
+
+.metric-box-btn:active {
+  transform: scale(0.98);
+}
+
+.metric-box-btn .metric-sub {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.metric-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.metric-value {
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.metric-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Charges Breakdown Sheet */
+.charges-split-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.charges-side-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.charges-side-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.charges-side-title {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.charges-side-val {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.charges-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.charges-row strong {
+  color: var(--text);
+}
+
+.charges-row.subtotal {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.trade-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.act-btn {
+  min-height: 40px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.act-btn:hover {
+  background: var(--surface-hover);
+}
+
+.act-btn.danger {
+  color: var(--loss);
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+.act-btn.danger:hover {
+  background: var(--loss-bg);
+  border-color: var(--loss);
+}
+
+.profit-text {
+  color: var(--profit);
+}
+
+.loss-text {
+  color: var(--loss);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+/* Floating Action Button */
+.fab-btn {
+  position: fixed;
+  right: max(18px, calc(50% - 252px));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), #059669);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(15, 98, 254, 0.35), 0 4px 10px rgba(15, 23, 42, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  z-index: 90;
+}
+
+.fab-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 14px 32px rgba(15, 98, 254, 0.44), 0 6px 14px rgba(15, 23, 42, 0.22);
+}
+
+.fab-btn:active {
+  transform: scale(0.96);
+}
+
+.fab-btn:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 3px;
+}
+
+/* Modals (Mobile Sheet Friendly) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  z-index: 100;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.modal-card.modal-calculator,
+.modal-card.modal-sheet {
+  max-width: 520px;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.modal-scroll-body {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.icon-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 26px;
+  line-height: 1;
+  min-width: 36px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 14px 16px;
+}
+
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.modal-footer.space-between {
+  justify-content: space-between;
+}
+
+.modal-footer-group {
+  display: flex;
+  gap: 8px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  max-width: calc(100% - 32px);
+  background: #0f172a;
+  color: #ffffff;
+  padding: 10px 15px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  z-index: 200;
+}
+
+/* Mobile Sheet & Ultra-Narrow Phone Tweaks */
+@media (max-width: 600px) {
+  .modal-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .modal-card.modal-calculator,
+  .modal-card.modal-sheet {
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: 18px 18px 0 0;
+    border-bottom: none;
+  }
+
+  .modal-footer.space-between {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .modal-footer-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .two-col,
+  .trade-card-grid,
+  .day-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .trade-card-toggle {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .trade-card-details {
+    padding: 0 12px 12px;
+  }
+
+  .trade-card-chevron {
+    width: 24px;
+    height: 24px;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">₹</div>
+        <div>
+          <h1 class="brand-title">Option Calculator &amp; Trade Record</h1>
+          <p class="brand-subtitle">Indian F&amp;O charges engine backed by Firebase Cloud Firestore</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel ledger-panel" aria-label="Trade records database">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Trade Records Ledger</h2>
+            <p id="ledgerSubtitle" class="panel-hint">Loading records…</p>
+          </div>
+        </div>
+
+        <div class="date-controls">
+          <div class="date-nav" role="group" aria-label="Filter trades by date">
+            <button type="button" id="btnPrevDay" class="date-step-btn" aria-label="Previous day" title="Previous day">&#8249;</button>
+            <div class="date-input-wrap">
+              <input id="filterDate" type="date" aria-label="Selected date" />
+            </div>
+            <button type="button" id="btnNextDay" class="date-step-btn" aria-label="Next day" title="Next day">&#8250;</button>
+            <button type="button" id="btnToday" class="date-today-btn">Today</button>
+          </div>
+          <div id="recordedDaysStrip" class="recorded-days-strip hidden" aria-label="Recorded trading dates"></div>
+        </div>
+
+        <section id="daySummary" class="day-summary-card hidden" aria-label="Day total summary"></section>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <input id="searchInput" type="search" placeholder="Search symbol, strike, broker…" />
+          </div>
+
+          <div class="filter-selects">
+            <select id="filterSymbol" aria-label="Filter by symbol">
+              <option value="ALL">All Symbols</option>
+            </select>
+            <select id="filterBroker" aria-label="Filter by broker">
+              <option value="ALL">All Brokers</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tradesList" class="trade-cards" aria-live="polite"></div>
+        <div id="emptyState" class="empty-state hidden">
+          <p>No trades recorded for this date.</p>
+          <div id="emptyActions" class="empty-actions hidden"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Action Button (Option Calculator & New Trade) -->
+  <button
+    type="button"
+    id="fabNewTrade"
+    class="fab-btn"
+    title="Option Calculator &amp; New Trade"
+    aria-label="Open Option Calculator and New Trade"
+  >
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+  </button>
+
+  <!-- Option Calculator & New/Edit Trade Modal -->
+  <div id="tradeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="formHeading">
+    <div class="modal-card modal-calculator">
+      <div class="modal-header">
+        <div>
+          <h3 id="formHeading">Option Calculator &amp; New Trade</h3>
+          <p class="panel-hint">Live statutory charges, breakeven, and P&amp;L calculation</p>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="tradeModal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="tradeForm" class="modal-form" action="javascript:void(0)" novalidate>
+        <div class="modal-body modal-scroll-body">
+          <input type="hidden" id="editingTradeId" value="" />
+
+          <div class="form-row two-col">
+            <div class="field">
+              <label for="symbolInput">Symbol</label>
+              <select id="symbolInput" required>
+                <option value="NIFTY" selected>NIFTY</option>
+                <option value="SENSEX">SENSEX</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Option Type</label>
+              <div class="segmented" role="group" aria-label="Option Type">
+                <button type="button" class="seg-btn active" data-option-type="CALL">CALL (CE)</button>
+                <button type="button" class="seg-btn" data-option-type="PUT">PUT (PE)</button>
+              </div>
+              <input type="hidden" id="optionTypeInput" value="CALL" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="strikePriceInput">Strike Price</label>
+              <input id="strikePriceInput" type="number" step="any" min="1" value="24500" required />
+            </div>
+          </div>
+
+          <section class="legs-section buy-section" aria-label="Buy entries">
+            <div class="legs-header">
+              <div>
+                <div class="legs-title">Buy Entries</div>
+                <div id="buyLegsSummary" class="legs-summary tabular">1 order • 75 qty • Avg ₹125.00</div>
+              </div>
+              <button type="button" id="btnAddBuyLeg" class="btn-mini">+ Add Buy</button>
+            </div>
+            <div class="legs-col-labels">
+              <span>#</span>
+              <span>Qty</span>
+              <span>Buy Price (₹)</span>
+              <span></span>
+            </div>
+            <div id="buyLegsList" class="legs-list"></div>
+          </section>
+
+          <section class="legs-section sell-section" aria-label="Sell entries">
+            <div class="legs-header">
+              <div>
+                <div class="legs-title">Sell Entries</div>
+                <div id="sellLegsSummary" class="legs-summary tabular">1 order • 75 qty • Avg ₹140.00</div>
+              </div>
+              <button type="button" id="btnAddSellLeg" class="btn-mini">+ Add Sell</button>
+            </div>
+            <div class="legs-col-labels">
+              <span>#</span>
+              <span>Qty</span>
+              <span>Sell Price (₹)</span>
+              <span></span>
+            </div>
+            <div id="sellLegsList" class="legs-list"></div>
+          </section>
+
+          <div id="qtyMismatchBanner" class="qty-mismatch-banner hidden" role="status"></div>
+
+          <section id="liveCalcPreview" class="live-calc-preview tabular" aria-label="Live P&amp;L and charges preview"></section>
+
+          <div class="form-row two-col">
+            <div class="field">
+              <label for="brokerInput">Broker</label>
+              <select id="brokerInput">
+                <option value="Zerodha">Zerodha</option>
+                <option value="Dhan" selected>Dhan</option>
+                <option value="Groww">Groww</option>
+                <option value="Sahi">Sahi</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="brokerageOrderInput">Brokerage / Order (₹)</label>
+              <input id="brokerageOrderInput" type="number" step="0.01" min="0" value="20" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field">
+              <label for="entryTimeInput">Entry Time</label>
+              <input id="entryTimeInput" type="datetime-local" required />
+            </div>
+
+            <div class="field" id="exitTimeField">
+              <label for="exitTimeInput">Exit Time</label>
+              <input id="exitTimeInput" type="datetime-local" />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer space-between">
+          <button type="button" id="btnResetForm" class="btn btn-secondary">Reset Calculator</button>
+          <div class="modal-footer-group">
+            <button type="button" id="btnCancelEdit" class="btn btn-ghost" data-close-modal="tradeModal">Cancel</button>
+            <button type="submit" id="btnSaveTrade" class="btn btn-primary">Save Trade</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Charges Breakdown Sheet Modal -->
+  <div id="chargesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="chargesModalTitle">
+    <div class="modal-card modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 id="chargesModalTitle">Charges Breakdown</h3>
+          <p id="chargesModalSubtitle" class="panel-hint"></p>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="chargesModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="chargesModalBody" class="modal-body modal-scroll-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-block" data-close-modal="chargesModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.OptionChargesConfig = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  /**
+   * Central Indian F&O Equity Options charge percentages for Zerodha, Dhan, Groww, and Sahi.
+   * All percentage values are expressed in percent (e.g. 0.15 => 0.15%, 18 => 18%).
+   *
+   * Sources verified for current Indian options trading fee schedules:
+   * - Brokerage:
+   *     Zerodha, Dhan, Groww: Flat ₹20 per executed order
+   *     Sahi (Aaritya Broking): Flat ₹10 per executed order
+   * - STT: 0.15% on option sell premium (Union Budget 2026 revision, effective Apr 1, 2026)
+   * - Exchange Txn Charge (incl. IPFT):
+   *     NSE (NIFTY): 0.03553% (0.03503% NSE txn + 0.0005% NSE IPFT; Sahi schedule lists 0.0355299% + 0.0000001%)
+   *     BSE (SENSEX): 0.0355% (₹3,550 per crore, effective Jan 1, 2027)
+   * - SEBI Turnover Fee: 0.0001% (₹10 per crore on total turnover)
+   * - Stamp Duty: 0.003% (₹300 per crore on buy side only)
+   * - GST: 18% on (Brokerage + Exchange Txn Charge + SEBI Fee)
+   */
+  const STATUTORY_OPTIONS_PCT = {
+    sttSellPct: 0.15,
+    exchangeTxnPct: {
+      NSE: 0.03553,
+      BSE: 0.0355,
+    },
+    sebiPct: 0.0001,
+    stampDutyBuyPct: 0.003,
+    gstPct: 18,
+  };
+
+  const BROKER_CHARGES = {
+    Zerodha: {
+      name: 'Zerodha',
+      brokeragePerOrder: 20,
+      sttSellPct: STATUTORY_OPTIONS_PCT.sttSellPct,
+      exchangeTxnPct: { ...STATUTORY_OPTIONS_PCT.exchangeTxnPct },
+      sebiPct: STATUTORY_OPTIONS_PCT.sebiPct,
+      stampDutyBuyPct: STATUTORY_OPTIONS_PCT.stampDutyBuyPct,
+      gstPct: STATUTORY_OPTIONS_PCT.gstPct,
+    },
+    Dhan: {
+      name: 'Dhan',
+      brokeragePerOrder: 20,
+      sttSellPct: STATUTORY_OPTIONS_PCT.sttSellPct,
+      exchangeTxnPct: { ...STATUTORY_OPTIONS_PCT.exchangeTxnPct },
+      sebiPct: STATUTORY_OPTIONS_PCT.sebiPct,
+      stampDutyBuyPct: STATUTORY_OPTIONS_PCT.stampDutyBuyPct,
+      gstPct: STATUTORY_OPTIONS_PCT.gstPct,
+    },
+    Groww: {
+      name: 'Groww',
+      brokeragePerOrder: 20,
+      sttSellPct: STATUTORY_OPTIONS_PCT.sttSellPct,
+      exchangeTxnPct: { ...STATUTORY_OPTIONS_PCT.exchangeTxnPct },
+      sebiPct: STATUTORY_OPTIONS_PCT.sebiPct,
+      stampDutyBuyPct: STATUTORY_OPTIONS_PCT.stampDutyBuyPct,
+      gstPct: STATUTORY_OPTIONS_PCT.gstPct,
+    },
+    Sahi: {
+      name: 'Sahi',
+      brokeragePerOrder: 10,
+      sttSellPct: STATUTORY_OPTIONS_PCT.sttSellPct,
+      exchangeTxnPct: { ...STATUTORY_OPTIONS_PCT.exchangeTxnPct },
+      sebiPct: STATUTORY_OPTIONS_PCT.sebiPct,
+      stampDutyBuyPct: STATUTORY_OPTIONS_PCT.stampDutyBuyPct,
+      gstPct: STATUTORY_OPTIONS_PCT.gstPct,
+    },
+  };
+
+  const SYMBOL_EXCHANGES = {
+    NIFTY: { symbol: 'NIFTY', exchange: 'NSE', strikeStep: 50 },
+    SENSEX: { symbol: 'SENSEX', exchange: 'BSE', strikeStep: 100 },
+  };
+
+  return {
+    STATUTORY_OPTIONS_PCT,
+    BROKER_CHARGES,
+    SYMBOL_EXCHANGES,
+  };
+});
+  </script>
+  <script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(require('./charges-config'));
+  } else {
+    root.OptionCalculator = factory(root.OptionChargesConfig);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (ChargesConfig) {
+  'use strict';
+
+  if (!ChargesConfig) {
+    throw new Error('OptionChargesConfig (charges-config.js) must be loaded before calculator.js');
+  }
+
+  const SYMBOL_PRESETS = ChargesConfig.SYMBOL_EXCHANGES;
+  const BROKER_PRESETS = ChargesConfig.BROKER_CHARGES;
+  const STATUTORY_OPTIONS_PCT = ChargesConfig.STATUTORY_OPTIONS_PCT;
+
+  function round2(value) {
+    return Math.round((Number(value || 0) + Number.EPSILON) * 100) / 100;
+  }
+
+  function getSymbolPreset(symbol) {
+    const key = String(symbol || '').trim().toUpperCase();
+    return SYMBOL_PRESETS[key] || {
+      symbol: key || 'NIFTY',
+      exchange: 'NSE',
+      strikeStep: 50,
+    };
+  }
+
+  function getBrokerChargesConfig(broker, exchange) {
+    const base = BROKER_PRESETS[broker] || {
+      name: broker || 'Dhan',
+      brokeragePerOrder: 20,
+      ...STATUTORY_OPTIONS_PCT,
+    };
+    const exchKey = exchange === 'BSE' ? 'BSE' : 'NSE';
+    const exchTxnPct = Number(
+      base.exchangeTxnPct && typeof base.exchangeTxnPct === 'object'
+        ? base.exchangeTxnPct[exchKey]
+        : STATUTORY_OPTIONS_PCT.exchangeTxnPct[exchKey]
+    );
+    return {
+      name: base.name,
+      brokeragePerOrder: Number(base.brokeragePerOrder) || 0,
+      sttSellPct: Number(base.sttSellPct ?? STATUTORY_OPTIONS_PCT.sttSellPct),
+      exchTxnPct,
+      sebiPct: Number(base.sebiPct ?? STATUTORY_OPTIONS_PCT.sebiPct),
+      stampDutyBuyPct: Number(base.stampDutyBuyPct ?? STATUTORY_OPTIONS_PCT.stampDutyBuyPct),
+      gstPct: Number(base.gstPct ?? STATUTORY_OPTIONS_PCT.gstPct),
+    };
+  }
+
+  function computeChargesForLegValues({
+    buyValue,
+    sellValue,
+    orderCount,
+    brokeragePerOrder,
+    ratesPct,
+  }) {
+    const totalTurnover = round2(buyValue + sellValue);
+    const brokerage = totalTurnover > 0 ? round2(orderCount * brokeragePerOrder) : 0;
+    const stt = sellValue > 0 ? round2(sellValue * (ratesPct.sttSellPct / 100)) : 0;
+    const exchangeTxnCharge = totalTurnover > 0
+      ? round2(totalTurnover * (ratesPct.exchTxnPct / 100))
+      : 0;
+    const sebiCharge = totalTurnover > 0
+      ? Math.max(0.01, round2(totalTurnover * (ratesPct.sebiPct / 100)))
+      : 0;
+    const stampDuty = buyValue > 0
+      ? round2(buyValue * (ratesPct.stampDutyBuyPct / 100))
+      : 0;
+    const gst = round2((brokerage + exchangeTxnCharge + sebiCharge) * (ratesPct.gstPct / 100));
+    const total = round2(brokerage + stt + exchangeTxnCharge + sebiCharge + stampDuty + gst);
+
+    return {
+      brokerage,
+      stt,
+      exchangeTxnCharge,
+      sebiCharge,
+      stampDuty,
+      gst,
+      total,
+    };
+  }
+
+  function normalizeLegs(rawLegs, fallbackQty, fallbackPrice) {
+    if (Array.isArray(rawLegs) && rawLegs.length > 0) {
+      return rawLegs
+        .map((leg) => ({
+          quantity: Math.max(0, Math.floor(Number(leg && leg.quantity) || 0)),
+          price: round2(Math.max(0, Number(leg && leg.price) || 0)),
+        }))
+        .filter((leg) => leg.quantity > 0);
+    }
+    const qty = Math.max(0, Math.floor(Number(fallbackQty) || 0));
+    if (qty > 0 && fallbackPrice !== null && fallbackPrice !== undefined && fallbackPrice !== '') {
+      return [{
+        quantity: qty,
+        price: round2(Math.max(0, Number(fallbackPrice) || 0)),
+      }];
+    }
+    return [];
+  }
+
+  function summarizeLegs(legs) {
+    let quantity = 0;
+    let value = 0;
+    for (const leg of legs) {
+      quantity += leg.quantity;
+      value = round2(value + round2(leg.quantity * leg.price));
+    }
+    const avgPrice = quantity > 0 ? round2(value / quantity) : 0;
+    return {
+      orders: legs,
+      orderCount: legs.length,
+      quantity,
+      value: round2(value),
+      avgPrice,
+    };
+  }
+
+  function resolveTradeLegValues(trade) {
+    const qty = Math.max(0, Number(trade.quantity) || 0);
+    const hasBuyOrders = Array.isArray(trade.buyOrders) && trade.buyOrders.length > 0;
+    const buyLegs = normalizeLegs(trade.buyOrders, qty, trade.buyPrice);
+    const buySummary = summarizeLegs(buyLegs);
+    const buyValue = hasBuyOrders
+      ? buySummary.value
+      : Number.isFinite(Number(trade.buyValue))
+        ? round2(Number(trade.buyValue))
+        : buySummary.value;
+
+    const hasSell = trade.sellPrice !== null && trade.sellPrice !== undefined && trade.sellPrice !== '';
+    const hasSellOrders = Array.isArray(trade.sellOrders) && trade.sellOrders.length > 0;
+    const fallbackSellQty = Number.isFinite(Number(trade.sellQuantity)) ? Number(trade.sellQuantity) : qty;
+    const sellLegs = hasSellOrders
+      ? normalizeLegs(trade.sellOrders, 0, null)
+      : hasSell
+        ? normalizeLegs(null, fallbackSellQty, trade.sellPrice)
+        : [];
+    const sellSummary = summarizeLegs(sellLegs);
+    const sellValue = hasSellOrders
+      ? sellSummary.value
+      : Number.isFinite(Number(trade.sellValue))
+        ? round2(Number(trade.sellValue))
+        : sellSummary.value;
+
+    return {
+      buyOrders: buyLegs,
+      sellOrders: sellLegs,
+      buyQuantity: buySummary.quantity || qty,
+      sellQuantity: sellSummary.quantity,
+      buyValue,
+      sellValue,
+      hasSell: hasSellOrders ? sellLegs.length > 0 : hasSell,
+    };
+  }
+
+  function calculateOptionMetrics(input) {
+    const symbol = String(input.symbol || 'NIFTY').trim().toUpperCase();
+    const preset = getSymbolPreset(symbol);
+    const strikePrice = Math.max(0, Number(input.strikePrice) || 0);
+    const optionType = String(input.optionType || 'CALL').toUpperCase() === 'PUT' ? 'PUT' : 'CALL';
+    const status = ['OPEN', 'CLOSED', 'EXPIRED'].includes(String(input.status || '').toUpperCase())
+      ? String(input.status).toUpperCase()
+      : 'OPEN';
+
+    const fallbackBuyQty = Math.max(1, Math.floor(Number(input.quantity) || 1));
+    const fallbackBuyPrice = Math.max(0, Number(input.buyPrice) || 0);
+    let buyOrders = normalizeLegs(input.buyOrders, fallbackBuyQty, fallbackBuyPrice);
+    if (buyOrders.length === 0) {
+      buyOrders = [{ quantity: fallbackBuyQty, price: round2(fallbackBuyPrice) }];
+    }
+    const buySummary = summarizeLegs(buyOrders);
+    const quantity = buySummary.quantity;
+    const buyPrice = buySummary.avgPrice;
+    const buyValue = buySummary.value;
+
+    const broker = String(input.broker || 'Dhan').trim() || 'Dhan';
+    const brokerConfig = getBrokerChargesConfig(broker, preset.exchange);
+    const brokeragePerOrder = input.brokeragePerOrder !== undefined && input.brokeragePerOrder !== '' && Number.isFinite(Number(input.brokeragePerOrder))
+      ? Math.max(0, Number(input.brokeragePerOrder))
+      : brokerConfig.brokeragePerOrder;
+
+    let sellOrders = [];
+    let sellPrice = null;
+    let sellValue = 0;
+    let sellQuantity = 0;
+    if (status === 'CLOSED') {
+      if (Array.isArray(input.sellOrders)) {
+        sellOrders = normalizeLegs(input.sellOrders, 0, null);
+      } else {
+        const fallbackSellPrice = input.sellPrice === '' || input.sellPrice === null || input.sellPrice === undefined
+          ? 0
+          : Math.max(0, Number(input.sellPrice) || 0);
+        sellOrders = [{ quantity, price: round2(fallbackSellPrice) }];
+      }
+      const sellSummary = summarizeLegs(sellOrders);
+      sellQuantity = sellSummary.quantity;
+      sellValue = sellSummary.value;
+      sellPrice = sellQuantity > 0 ? sellSummary.avgPrice : 0;
+    } else if (status === 'EXPIRED') {
+      sellPrice = 0;
+    }
+
+    const turnover = round2(buyValue + sellValue);
+    const orderCount = status === 'CLOSED'
+      ? buyOrders.length + sellOrders.length
+      : buyOrders.length;
+
+    const calculatedCharges = computeChargesForLegValues({
+      buyValue,
+      sellValue,
+      orderCount,
+      brokeragePerOrder,
+      ratesPct: brokerConfig,
+    });
+
+    const charges = input.manualCharges
+      ? normalizeCharges(input.manualCharges)
+      : calculatedCharges;
+
+    let grossPnl = 0;
+    let netPnl = 0;
+    if (status === 'CLOSED') {
+      grossPnl = round2(sellValue - buyValue);
+      netPnl = round2(grossPnl - charges.total);
+    } else if (status === 'EXPIRED') {
+      grossPnl = round2(-buyValue);
+      netPnl = round2(grossPnl - charges.total);
+    }
+
+    // Round-trip estimate for OPEN positions (breakeven & target projection)
+    const roundTripEstimate = computeChargesForLegValues({
+      buyValue,
+      sellValue: buyValue,
+      orderCount: buyOrders.length + 1,
+      brokeragePerOrder,
+      ratesPct: brokerConfig,
+    });
+
+    const breakevenCharges = status === 'CLOSED' ? charges.total : roundTripEstimate.total;
+    const premiumBreakeven = quantity > 0 ? round2(buyPrice + breakevenCharges / quantity) : 0;
+    const pointsToBreakeven = quantity > 0 ? round2(breakevenCharges / quantity) : 0;
+    const expirySpotBreakeven = optionType === 'CALL'
+      ? round2(strikePrice + buyPrice)
+      : round2(strikePrice - buyPrice);
+
+    const pointsCaptured = sellPrice !== null ? round2(sellPrice - buyPrice) : null;
+    const roiPct = buyValue > 0 && status !== 'OPEN'
+      ? round2((netPnl / buyValue) * 100)
+      : 0;
+
+    return {
+      symbol,
+      exchange: preset.exchange,
+      strikePrice,
+      optionType,
+      quantity,
+      buyQuantity: quantity,
+      sellQuantity,
+      buyOrders,
+      sellOrders,
+      orderCount,
+      buyPrice: round2(buyPrice),
+      sellPrice: sellPrice === null ? null : round2(sellPrice),
+      status,
+      broker,
+      brokeragePerOrder,
+      ratesPct: brokerConfig,
+      buyValue,
+      sellValue,
+      turnover,
+      charges,
+      calculatedCharges,
+      grossPnl,
+      netPnl,
+      pointsCaptured,
+      roiPct,
+      premiumBreakeven,
+      pointsToBreakeven,
+      expirySpotBreakeven,
+    };
+  }
+
+  function normalizeCharges(raw) {
+    const brokerage = round2(Math.max(0, Number(raw.brokerage) || 0));
+    const stt = round2(Math.max(0, Number(raw.stt) || 0));
+    const exchangeTxnCharge = round2(Math.max(0, Number(raw.exchangeTxnCharge) || 0));
+    const sebiCharge = round2(Math.max(0, Number(raw.sebiCharge) || 0));
+    const stampDuty = round2(Math.max(0, Number(raw.stampDuty) || 0));
+    const gst = round2(Math.max(0, Number(raw.gst) || 0));
+    const total = round2(brokerage + stt + exchangeTxnCharge + sebiCharge + stampDuty + gst);
+    return { brokerage, stt, exchangeTxnCharge, sebiCharge, stampDuty, gst, total };
+  }
+
+  function computePortfolioSummary(trades) {
+    const list = Array.isArray(trades) ? trades : [];
+    let openCount = 0;
+    let closedCount = 0;
+    let expiredCount = 0;
+    let realizedGrossPnl = 0;
+    let realizedNetPnl = 0;
+    let totalChargesAll = 0;
+    let openCapitalDeployed = 0;
+    let winCount = 0;
+    let lossCount = 0;
+    let grossWins = 0;
+    let grossLosses = 0;
+    let bestTradeNetPnl = null;
+    let worstTradeNetPnl = null;
+
+    const brokerMap = new Map();
+    const symbolMap = new Map();
+
+    for (const trade of list) {
+      const status = String(trade.status || 'OPEN').toUpperCase();
+      const chargesTotal = Number(trade.charges && trade.charges.total) || 0;
+      const grossPnl = Number(trade.grossPnl) || 0;
+      const netPnl = Number(trade.netPnl) || 0;
+      const buyVal = (Number(trade.buyPrice) || 0) * (Number(trade.quantity) || 0);
+
+      totalChargesAll += chargesTotal;
+
+      if (status === 'OPEN') {
+        openCount += 1;
+        openCapitalDeployed += buyVal;
+      } else {
+        if (status === 'CLOSED') closedCount += 1;
+        if (status === 'EXPIRED') expiredCount += 1;
+
+        realizedGrossPnl += grossPnl;
+        realizedNetPnl += netPnl;
+
+        if (netPnl > 0) {
+          winCount += 1;
+          grossWins += netPnl;
+        } else {
+          lossCount += 1;
+          grossLosses += Math.abs(netPnl);
+        }
+
+        if (bestTradeNetPnl === null || netPnl > bestTradeNetPnl) bestTradeNetPnl = netPnl;
+        if (worstTradeNetPnl === null || netPnl < worstTradeNetPnl) worstTradeNetPnl = netPnl;
+      }
+
+      const brokerKey = String(trade.broker || 'Unknown');
+      const bEntry = brokerMap.get(brokerKey) || { broker: brokerKey, trades: 0, netPnl: 0, charges: 0 };
+      bEntry.trades += 1;
+      bEntry.netPnl = round2(bEntry.netPnl + (status === 'OPEN' ? 0 : netPnl));
+      bEntry.charges = round2(bEntry.charges + chargesTotal);
+      brokerMap.set(brokerKey, bEntry);
+
+      const symbolKey = String(trade.symbol || 'UNKNOWN');
+      const sEntry = symbolMap.get(symbolKey) || { symbol: symbolKey, trades: 0, netPnl: 0, charges: 0 };
+      sEntry.trades += 1;
+      sEntry.netPnl = round2(sEntry.netPnl + (status === 'OPEN' ? 0 : netPnl));
+      sEntry.charges = round2(sEntry.charges + chargesTotal);
+      symbolMap.set(symbolKey, sEntry);
+    }
+
+    const settledCount = closedCount + expiredCount;
+    const winRatePct = settledCount > 0 ? round2((winCount / settledCount) * 100) : 0;
+    const avgNetPnl = settledCount > 0 ? round2(realizedNetPnl / settledCount) : 0;
+    const profitFactor = grossLosses > 0
+      ? round2(grossWins / grossLosses)
+      : grossWins > 0
+        ? Infinity
+        : 0;
+
+    return {
+      totalTrades: list.length,
+      openCount,
+      closedCount,
+      expiredCount,
+      settledCount,
+      realizedGrossPnl: round2(realizedGrossPnl),
+      realizedNetPnl: round2(realizedNetPnl),
+      totalChargesAll: round2(totalChargesAll),
+      openCapitalDeployed: round2(openCapitalDeployed),
+      winCount,
+      lossCount,
+      winRatePct,
+      avgNetPnl,
+      profitFactor,
+      bestTradeNetPnl: bestTradeNetPnl === null ? 0 : round2(bestTradeNetPnl),
+      worstTradeNetPnl: worstTradeNetPnl === null ? 0 : round2(worstTradeNetPnl),
+      byBroker: Array.from(brokerMap.values()).sort((a, b) => b.netPnl - a.netPnl),
+      bySymbol: Array.from(symbolMap.values()).sort((a, b) => b.netPnl - a.netPnl),
+    };
+  }
+
+  function computeLegSplitCharges(trade) {
+    const preset = getSymbolPreset(trade.symbol);
+    const ratesPct = getBrokerChargesConfig(trade.broker, preset.exchange);
+    const charges = normalizeCharges(trade.charges || {});
+    const resolved = resolveTradeLegValues(trade);
+    const buyValue = resolved.buyValue;
+    const sellValue = resolved.sellValue;
+    const hasSell = resolved.hasSell;
+    const turnover = round2(buyValue + sellValue);
+
+    const buyOrderCount = resolved.buyOrders.length || 1;
+    const sellOrderCount = hasSell ? (resolved.sellOrders.length || 1) : 0;
+    const totalOrderCount = buyOrderCount + sellOrderCount;
+    const buyBrokerage = hasSell && totalOrderCount > 0
+      ? round2(charges.brokerage * (buyOrderCount / totalOrderCount))
+      : charges.brokerage;
+    const sellBrokerage = hasSell ? round2(Math.max(0, charges.brokerage - buyBrokerage)) : 0;
+
+    const buyStt = 0;
+    const sellStt = charges.stt;
+
+    const buyStamp = charges.stampDuty;
+    const sellStamp = 0;
+
+    const rawBuyExch = round2(buyValue * (ratesPct.exchTxnPct / 100));
+    const buyExch = hasSell ? Math.min(charges.exchangeTxnCharge, rawBuyExch) : charges.exchangeTxnCharge;
+    const sellExch = hasSell ? round2(Math.max(0, charges.exchangeTxnCharge - buyExch)) : 0;
+
+    const buySebi = !hasSell || turnover <= 0
+      ? charges.sebiCharge
+      : Math.min(charges.sebiCharge, round2(charges.sebiCharge * (buyValue / turnover)));
+    const sellSebi = hasSell ? round2(Math.max(0, charges.sebiCharge - buySebi)) : 0;
+
+    const rawBuyGst = round2((buyBrokerage + buyExch + buySebi) * (ratesPct.gstPct / 100));
+    const buyGst = hasSell ? Math.min(charges.gst, rawBuyGst) : charges.gst;
+    const sellGst = hasSell ? round2(Math.max(0, charges.gst - buyGst)) : 0;
+
+    const buy = {
+      brokerage: buyBrokerage,
+      stt: buyStt,
+      exchangeTxnCharge: buyExch,
+      sebiCharge: buySebi,
+      stampDuty: buyStamp,
+      gst: buyGst,
+      total: round2(buyBrokerage + buyStt + buyExch + buySebi + buyStamp + buyGst),
+    };
+
+    const sell = {
+      brokerage: sellBrokerage,
+      stt: sellStt,
+      exchangeTxnCharge: sellExch,
+      sebiCharge: sellSebi,
+      stampDuty: sellStamp,
+      gst: sellGst,
+      total: round2(sellBrokerage + sellStt + sellExch + sellSebi + sellStamp + sellGst),
+    };
+
+    return {
+      exchange: preset.exchange,
+      ratesPct,
+      buyValue,
+      sellValue,
+      hasSell,
+      buyOrders: resolved.buyOrders,
+      sellOrders: resolved.sellOrders,
+      buyOrderCount,
+      sellOrderCount,
+      totalOrderCount,
+      buy,
+      sell,
+      combined: charges,
+    };
+  }
+
+  function computeDaySummary(trades) {
+    const list = Array.isArray(trades) ? trades : [];
+    let grossPnl = 0;
+    let netPnl = 0;
+    let buyValue = 0;
+    let sellValue = 0;
+    let totalQty = 0;
+    let winCount = 0;
+    let lossCount = 0;
+    let breakevenCount = 0;
+    const charges = {
+      brokerage: 0,
+      stt: 0,
+      exchangeTxnCharge: 0,
+      sebiCharge: 0,
+      stampDuty: 0,
+      gst: 0,
+      total: 0,
+    };
+
+    for (const trade of list) {
+      const resolved = resolveTradeLegValues(trade);
+      const tradeNet = Number(trade.netPnl) || 0;
+      const tradeGross = Number(trade.grossPnl) || 0;
+      const c = normalizeCharges(trade.charges || {});
+
+      totalQty += resolved.buyQuantity;
+      buyValue = round2(buyValue + resolved.buyValue);
+      sellValue = round2(sellValue + resolved.sellValue);
+      grossPnl = round2(grossPnl + tradeGross);
+      netPnl = round2(netPnl + tradeNet);
+
+      charges.brokerage = round2(charges.brokerage + c.brokerage);
+      charges.stt = round2(charges.stt + c.stt);
+      charges.exchangeTxnCharge = round2(charges.exchangeTxnCharge + c.exchangeTxnCharge);
+      charges.sebiCharge = round2(charges.sebiCharge + c.sebiCharge);
+      charges.stampDuty = round2(charges.stampDuty + c.stampDuty);
+      charges.gst = round2(charges.gst + c.gst);
+      charges.total = round2(charges.total + c.total);
+
+      if (tradeNet > 0) {
+        winCount += 1;
+      } else if (tradeNet < 0) {
+        lossCount += 1;
+      } else {
+        breakevenCount += 1;
+      }
+    }
+
+    const tradeCount = list.length;
+    const winRatePct = tradeCount > 0 ? round2((winCount / tradeCount) * 100) : 0;
+
+    return {
+      tradeCount,
+      totalQty,
+      buyValue: round2(buyValue),
+      sellValue: round2(sellValue),
+      turnover: round2(buyValue + sellValue),
+      grossPnl: round2(grossPnl),
+      netPnl: round2(netPnl),
+      charges,
+      winCount,
+      lossCount,
+      breakevenCount,
+      winRatePct,
+    };
+  }
+
+  return {
+    SYMBOL_PRESETS,
+    BROKER_PRESETS,
+    STATUTORY_OPTIONS_PCT,
+    round2,
+    getSymbolPreset,
+    getBrokerChargesConfig,
+    calculateOptionMetrics,
+    computeLegSplitCharges,
+    normalizeCharges,
+    computePortfolioSummary,
+    computeDaySummary,
+  };
+});
+  </script>
+  <script>
+(function (root) {
+  'use strict';
+
+  const FIREBASE_VERSION = '13.5.1';
+  const SDK_BASE = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+  const COLLECTION_NAME = 'trades';
+  const CONNECT_TIMEOUT_MS = 6000;
+  const REST_POLL_INTERVAL_MS = 15000;
+
+  const FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyCyxKCohkE21iPooTiP0JonwLwGU15IfGw',
+    authDomain: 'option-data-629cf.firebaseapp.com',
+    projectId: 'option-data-629cf',
+    storageBucket: 'option-data-629cf.firebasestorage.app',
+    messagingSenderId: '939272695616',
+    appId: '1:939272695616:web:bf82077d8b9de19d2054a5',
+    measurementId: 'G-9Q36CPWE3Q',
+  };
+
+  const REST_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
+  const REST_KEY_PARAM = `key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+
+  let sdk = null;
+  let db = null;
+  let app = null;
+  let mode = null; // 'sdk' | 'rest'
+
+  function withTimeout(promise, ms, label) {
+    let timer;
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out`)), ms);
+      }),
+    ]).finally(() => clearTimeout(timer));
+  }
+
+  function normalizeDoc(docSnap) {
+    const data = docSnap.data() || {};
+    return {
+      ...data,
+      id: String(data.id || docSnap.id),
+    };
+  }
+
+  function sortByEntryDesc(trades) {
+    return trades.slice().sort((a, b) => Date.parse(b.entryTime || 0) - Date.parse(a.entryTime || 0));
+  }
+
+  function toFirestoreValue(val) {
+    if (val === null) return { nullValue: null };
+    if (typeof val === 'boolean') return { booleanValue: val };
+    if (typeof val === 'number') {
+      if (!Number.isFinite(val)) return { integerValue: '0' };
+      if (Number.isSafeInteger(val)) return { integerValue: String(val) };
+      return { doubleValue: val };
+    }
+    if (typeof val === 'string') return { stringValue: val };
+    if (Array.isArray(val)) {
+      return {
+        arrayValue: {
+          values: val.filter((item) => item !== undefined).map(toFirestoreValue),
+        },
+      };
+    }
+    if (typeof val === 'object') {
+      return { mapValue: { fields: toFirestoreFields(val) } };
+    }
+    return { stringValue: String(val) };
+  }
+
+  function toFirestoreFields(obj) {
+    const fields = {};
+    if (!obj || typeof obj !== 'object') return fields;
+    for (const [k, v] of Object.entries(obj)) {
+      if (v === undefined) continue;
+      fields[k] = toFirestoreValue(v);
+    }
+    return fields;
+  }
+
+  function fromFirestoreValue(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    if ('nullValue' in raw) return null;
+    if ('booleanValue' in raw) return Boolean(raw.booleanValue);
+    if ('integerValue' in raw) return Number(raw.integerValue);
+    if ('doubleValue' in raw) return Number(raw.doubleValue);
+    if ('stringValue' in raw) return String(raw.stringValue);
+    if ('timestampValue' in raw) return String(raw.timestampValue);
+    if ('arrayValue' in raw) {
+      const vals = raw.arrayValue && Array.isArray(raw.arrayValue.values)
+        ? raw.arrayValue.values
+        : [];
+      return vals.map(fromFirestoreValue);
+    }
+    if ('mapValue' in raw) {
+      return fromFirestoreFields(raw.mapValue && raw.mapValue.fields);
+    }
+    return null;
+  }
+
+  function fromFirestoreFields(fields) {
+    const out = {};
+    if (!fields || typeof fields !== 'object') return out;
+    for (const [k, v] of Object.entries(fields)) {
+      out[k] = fromFirestoreValue(v);
+    }
+    return out;
+  }
+
+  async function restFetchAll() {
+    if (typeof fetch !== 'function') {
+      throw new Error('Fetch API is unavailable');
+    }
+    const list = [];
+    let pageToken = '';
+    do {
+      const url = `${REST_BASE}/${COLLECTION_NAME}?pageSize=300&${REST_KEY_PARAM}` +
+        (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '');
+      const res = await fetch(url);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json?.error?.message || `Firestore REST read failed (${res.status})`);
+      }
+      const docs = Array.isArray(json.documents) ? json.documents : [];
+      for (const doc of docs) {
+        const docId = String(doc.name || '').split('/').pop() || '';
+        const parsed = fromFirestoreFields(doc.fields);
+        list.push({
+          ...parsed,
+          id: String(parsed.id || docId),
+        });
+      }
+      pageToken = json.nextPageToken || '';
+    } while (pageToken);
+    return sortByEntryDesc(list);
+  }
+
+  async function restUpsertTrade(trade) {
+    if (typeof fetch !== 'function') {
+      throw new Error('Fetch API is unavailable');
+    }
+    const docId = String(trade.id);
+    const payload = { ...trade, id: docId };
+    const url = `${REST_BASE}/${COLLECTION_NAME}/${encodeURIComponent(docId)}?${REST_KEY_PARAM}`;
+    const res = await fetch(url, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: toFirestoreFields(payload) }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(json?.error?.message || `Firestore REST write failed (${res.status})`);
+    }
+    return payload;
+  }
+
+  async function restDeleteTrade(tradeId) {
+    if (typeof fetch !== 'function') {
+      throw new Error('Fetch API is unavailable');
+    }
+    const docId = String(tradeId);
+    const url = `${REST_BASE}/${COLLECTION_NAME}/${encodeURIComponent(docId)}?${REST_KEY_PARAM}`;
+    const res = await fetch(url, { method: 'DELETE' });
+    if (!res.ok && res.status !== 404) {
+      const json = await res.json().catch(() => ({}));
+      throw new Error(json?.error?.message || `Firestore REST delete failed (${res.status})`);
+    }
+  }
+
+  async function init() {
+    const protocol = typeof window !== 'undefined' && window.location ? window.location.protocol : '';
+    const isHttpOrigin = protocol === 'http:' || protocol === 'https:';
+
+    if (isHttpOrigin) {
+      try {
+        const [appMod, firestoreMod, analyticsMod] = await withTimeout(
+          Promise.all([
+            import(`${SDK_BASE}/firebase-app.js`),
+            import(`${SDK_BASE}/firebase-firestore.js`),
+            import(`${SDK_BASE}/firebase-analytics.js`).catch(() => null),
+          ]),
+          CONNECT_TIMEOUT_MS,
+          'Firebase SDK load'
+        );
+
+        app = appMod.initializeApp(FIREBASE_CONFIG);
+        db = firestoreMod.getFirestore(app);
+        sdk = firestoreMod;
+        mode = 'sdk';
+
+        if (analyticsMod && typeof analyticsMod.isSupported === 'function') {
+          analyticsMod.isSupported()
+            .then((supported) => {
+              if (supported) analyticsMod.getAnalytics(app);
+            })
+            .catch(() => {});
+        }
+
+        const initialTrades = await withTimeout(fetchAll(), CONNECT_TIMEOUT_MS, 'Firestore connect');
+        return { ok: true, trades: initialTrades, mode };
+      } catch (sdkErr) {
+        db = null;
+        sdk = null;
+        try {
+          mode = 'rest';
+          const initialTrades = await withTimeout(restFetchAll(), CONNECT_TIMEOUT_MS, 'Firestore REST connect');
+          return { ok: true, trades: initialTrades, mode };
+        } catch (restErr) {
+          mode = null;
+          return { ok: false, error: restErr || sdkErr };
+        }
+      }
+    }
+
+    try {
+      mode = 'rest';
+      const initialTrades = await withTimeout(restFetchAll(), CONNECT_TIMEOUT_MS, 'Firestore REST connect');
+      return { ok: true, trades: initialTrades, mode };
+    } catch (err) {
+      mode = null;
+      return { ok: false, error: err };
+    }
+  }
+
+  async function fetchAll() {
+    if (mode === 'rest') return restFetchAll();
+    if (!db || !sdk) throw new Error('Firestore is not initialized');
+    const snapshot = await sdk.getDocs(sdk.collection(db, COLLECTION_NAME));
+    const list = [];
+    snapshot.forEach((docSnap) => {
+      list.push(normalizeDoc(docSnap));
+    });
+    return sortByEntryDesc(list);
+  }
+
+  async function upsertTrade(trade) {
+    if (mode === 'rest') return restUpsertTrade(trade);
+    if (!db || !sdk) throw new Error('Firestore is not initialized');
+    const docId = String(trade.id);
+    const ref = sdk.doc(db, COLLECTION_NAME, docId);
+    await sdk.setDoc(ref, { ...trade, id: docId });
+    return { ...trade, id: docId };
+  }
+
+  async function deleteTrade(tradeId) {
+    if (mode === 'rest') return restDeleteTrade(tradeId);
+    if (!db || !sdk) throw new Error('Firestore is not initialized');
+    const ref = sdk.doc(db, COLLECTION_NAME, String(tradeId));
+    await sdk.deleteDoc(ref);
+  }
+
+  function subscribe(onTrades, onError) {
+    if (mode === 'rest') {
+      const timer = setInterval(() => {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        restFetchAll()
+          .then((list) => {
+            if (typeof onTrades === 'function') onTrades(list);
+          })
+          .catch((err) => {
+            if (typeof onError === 'function') onError(err);
+          });
+      }, REST_POLL_INTERVAL_MS);
+      return () => clearInterval(timer);
+    }
+    if (!db || !sdk) return () => {};
+    return sdk.onSnapshot(
+      sdk.collection(db, COLLECTION_NAME),
+      (snapshot) => {
+        const list = [];
+        snapshot.forEach((docSnap) => {
+          list.push(normalizeDoc(docSnap));
+        });
+        onTrades(sortByEntryDesc(list));
+      },
+      (err) => {
+        if (typeof onError === 'function') onError(err);
+      }
+    );
+  }
+
+  root.FirebaseTradeStore = {
+    init,
+    fetchAll,
+    upsertTrade,
+    deleteTrade,
+    subscribe,
+    config: FIREBASE_CONFIG,
+    _restCodec: {
+      toFirestoreFields,
+      fromFirestoreFields,
+    },
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+  </script>
+  <script>
+(function () {
+  'use strict';
+
+  const Calc = window.OptionCalculator;
+  const FirebaseStore = window.FirebaseTradeStore;
+
+  function formatDateKey(date = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
+
+  function parseDateKey(dateKey) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || '').trim());
+    if (!match) return null;
+    const year = Number(match[1]);
+    const month = Number(match[2]) - 1;
+    const day = Number(match[3]);
+    const d = new Date(year, month, day);
+    if (d.getFullYear() !== year || d.getMonth() !== month || d.getDate() !== day) {
+      return null;
+    }
+    return d;
+  }
+
+  function shiftDateKey(dateKey, deltaDays) {
+    const d = parseDateKey(dateKey) || new Date();
+    d.setDate(d.getDate() + deltaDays);
+    return formatDateKey(d);
+  }
+
+  const initialTodayKey = formatDateKey(new Date());
+
+  const state = {
+    trades: [],
+    firebaseStatus: 'connecting', // 'connecting' | 'connected' | 'error'
+    firebaseError: '',
+    unsubscribeFirestore: null,
+    todayDateKey: initialTodayKey,
+    expandedTradeIds: new Set(),
+    filters: {
+      date: initialTodayKey,
+      search: '',
+      symbol: 'ALL',
+      broker: 'ALL',
+    },
+    form: {
+      buyLegs: [{ quantity: '75', price: '125.00' }],
+      sellLegs: [{ quantity: '75', price: '140.00' }],
+    },
+    toastTimer: null,
+  };
+
+  const dom = {};
+
+  function cacheDom() {
+    const ids = [
+      'fabNewTrade', 'tradeModal', 'formHeading', 'btnCancelEdit', 'tradeForm', 'editingTradeId',
+      'symbolInput', 'optionTypeInput', 'strikePriceInput',
+      'buyLegsSummary', 'btnAddBuyLeg', 'buyLegsList',
+      'sellLegsSummary', 'btnAddSellLeg', 'sellLegsList',
+      'qtyMismatchBanner', 'liveCalcPreview',
+      'brokerInput', 'brokerageOrderInput',
+      'entryTimeInput', 'exitTimeInput',
+      'btnSaveTrade', 'btnResetForm',
+      'ledgerSubtitle', 'btnPrevDay', 'filterDate', 'btnNextDay', 'btnToday',
+      'recordedDaysStrip', 'daySummary',
+      'searchInput', 'filterSymbol', 'filterBroker',
+      'tradesList', 'emptyState', 'emptyActions',
+      'chargesModal', 'chargesModalTitle', 'chargesModalSubtitle', 'chargesModalBody',
+      'toast',
+    ];
+    for (const id of ids) {
+      dom[id] = document.getElementById(id);
+    }
+  }
+
+  // Formatting Helpers
+  function formatInr(value, { signed = false } = {}) {
+    const num = Number(value) || 0;
+    const abs = Math.abs(num);
+    const formatted = abs.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    if (signed) {
+      if (num > 0) return `+₹${formatted}`;
+      if (num < 0) return `-₹${formatted}`;
+      return `₹${formatted}`;
+    }
+    return num < 0 ? `-₹${formatted}` : `₹${formatted}`;
+  }
+
+  function formatDateTimeShort(isoString) {
+    if (!isoString) return '—';
+    const d = new Date(isoString);
+    if (Number.isNaN(d.getTime())) return isoString;
+    return d.toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+  }
+
+  function formatDateDisplay(dateKey, { short = false } = {}) {
+    const d = parseDateKey(dateKey);
+    if (!d) return dateKey || '—';
+    if (short) {
+      const sameYear = d.getFullYear() === (parseDateKey(state.todayDateKey)?.getFullYear() ?? d.getFullYear());
+      return d.toLocaleDateString('en-IN', sameYear
+        ? { day: '2-digit', month: 'short' }
+        : { day: '2-digit', month: 'short', year: '2-digit' });
+    }
+    return d.toLocaleDateString('en-IN', {
+      weekday: 'short',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
+
+  function getTradeDateKey(trade) {
+    const raw = trade?.entryTime || trade?.exitTime;
+    if (raw) {
+      const d = new Date(raw);
+      if (!Number.isNaN(d.getTime())) return formatDateKey(d);
+    }
+    const idNum = Number(trade?.id);
+    if (Number.isFinite(idNum) && idNum > 1000000000000) {
+      const d = new Date(idNum);
+      if (!Number.isNaN(d.getTime())) return formatDateKey(d);
+    }
+    return '';
+  }
+
+  function setSelectedDate(dateKey, { render = true } = {}) {
+    const parsed = parseDateKey(dateKey);
+    const nextKey = parsed ? formatDateKey(parsed) : state.todayDateKey;
+    if (nextKey !== state.filters.date) {
+      state.expandedTradeIds.clear();
+    }
+    state.filters.date = nextKey;
+    if (dom.filterDate) dom.filterDate.value = nextKey;
+    if (render) renderLedger();
+  }
+
+  function syncCurrentDateRollover() {
+    const nowKey = formatDateKey(new Date());
+    if (nowKey === state.todayDateKey) return;
+    const wasViewingToday = state.filters.date === state.todayDateKey;
+    state.todayDateKey = nowKey;
+    if (wasViewingToday) {
+      setSelectedDate(nowKey, { render: false });
+    }
+    renderLedger();
+  }
+
+  function isoToLocalInputValue(isoString) {
+    const date = isoString ? new Date(isoString) : new Date();
+    if (Number.isNaN(date.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function localInputValueToIso(val) {
+    if (!val) return new Date().toISOString();
+    const d = new Date(val);
+    return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+  }
+
+  function escapeHtml(text) {
+    return String(text ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(message) {
+    dom.toast.textContent = message;
+    dom.toast.classList.remove('hidden');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => {
+      dom.toast.classList.add('hidden');
+    }, 3200);
+  }
+
+  // Storage Layer (Firebase Cloud Firestore Only)
+  async function connectFirebase() {
+    if (!FirebaseStore) {
+      state.firebaseStatus = 'error';
+      state.firebaseError = 'Firebase module failed to load';
+      renderAll();
+      return;
+    }
+
+    state.firebaseStatus = 'connecting';
+    state.firebaseError = '';
+    renderAll();
+
+    const result = await FirebaseStore.init();
+    if (!result.ok) {
+      state.firebaseStatus = 'error';
+      state.firebaseError = result.error?.message || 'Unable to connect to Firebase';
+      renderAll();
+      showToast(`Firebase error: ${state.firebaseError}`);
+      return;
+    }
+
+    state.firebaseStatus = 'connected';
+    state.firebaseError = '';
+    state.trades = result.trades || [];
+    renderAll();
+
+    if (typeof state.unsubscribeFirestore === 'function') {
+      state.unsubscribeFirestore();
+    }
+    state.unsubscribeFirestore = FirebaseStore.subscribe(
+      (liveTrades) => {
+        state.firebaseStatus = 'connected';
+        state.firebaseError = '';
+        state.trades = liveTrades;
+        renderAll();
+      },
+      (err) => {
+        state.firebaseStatus = 'error';
+        state.firebaseError = err?.message || 'Firestore connection error';
+        renderAll();
+      }
+    );
+  }
+
+  function generateTradeId() {
+    let id = String(Date.now());
+    while (state.trades.some((t) => t.id === id)) {
+      id = String(Number(id) + 1 || Date.now());
+    }
+    return id;
+  }
+
+  function assertFirebaseReady() {
+    if (state.firebaseStatus !== 'connected' || !FirebaseStore) {
+      throw new Error(state.firebaseError || 'Firebase Cloud Firestore is not connected');
+    }
+  }
+
+  async function dbCreateTrade(tradePayload) {
+    assertFirebaseReady();
+    const id = String(tradePayload.id || generateTradeId());
+    const saved = await FirebaseStore.upsertTrade({ ...tradePayload, id });
+    if (!state.trades.some((t) => t.id === saved.id)) {
+      state.trades.unshift(saved);
+    }
+    return saved;
+  }
+
+  async function dbUpdateTrade(tradeId, tradePayload) {
+    assertFirebaseReady();
+    const saved = await FirebaseStore.upsertTrade({ ...tradePayload, id: tradeId });
+    const idx = state.trades.findIndex((t) => t.id === tradeId);
+    if (idx !== -1) state.trades[idx] = saved;
+    return saved;
+  }
+
+  async function dbDeleteTrade(tradeId) {
+    assertFirebaseReady();
+    await FirebaseStore.deleteTrade(tradeId);
+    state.trades = state.trades.filter((t) => t.id !== tradeId);
+  }
+
+  // Calculator Form Logic
+  function syncSegmentedButtons(groupAttr, value) {
+    document.querySelectorAll(`[${groupAttr}]`).forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute(groupAttr) === value);
+    });
+  }
+
+  function resetCalculatorForm() {
+    dom.editingTradeId.value = '';
+    dom.formHeading.textContent = 'Option Calculator & New Trade';
+    dom.btnSaveTrade.textContent = 'Save Trade';
+
+    dom.symbolInput.value = 'NIFTY';
+    dom.optionTypeInput.value = 'CALL';
+    syncSegmentedButtons('data-option-type', 'CALL');
+    dom.strikePriceInput.value = '24500';
+    state.form.buyLegs = [{ quantity: '75', price: '125.00' }];
+    state.form.sellLegs = [{ quantity: '75', price: '140.00' }];
+    renderLegRows('buy');
+    renderLegRows('sell');
+    dom.brokerInput.value = 'Dhan';
+    dom.brokerageOrderInput.value = String(Calc.getBrokerChargesConfig('Dhan', 'NSE').brokeragePerOrder);
+    dom.entryTimeInput.value = isoToLocalInputValue();
+    dom.exitTimeInput.value = isoToLocalInputValue();
+    updateFormLiveSummary();
+  }
+
+  function renderLegRows(side) {
+    const isBuy = side === 'buy';
+    const legs = isBuy ? state.form.buyLegs : state.form.sellLegs;
+    const listEl = isBuy ? dom.buyLegsList : dom.sellLegsList;
+    if (!listEl) return;
+
+    const canRemove = legs.length > 1;
+    const priceLabel = isBuy ? 'Buy price' : 'Sell price';
+    listEl.innerHTML = legs.map((leg, idx) => `
+      <div class="leg-row" data-leg-side="${side}" data-leg-index="${idx}">
+        <span class="leg-index tabular">#${idx + 1}</span>
+        <input
+          type="number"
+          step="1"
+          min="1"
+          value="${escapeHtml(leg.quantity)}"
+          placeholder="Qty"
+          data-leg-field="quantity"
+          aria-label="${isBuy ? 'Buy' : 'Sell'} entry ${idx + 1} quantity"
+          required
+        />
+        <input
+          type="number"
+          step="0.01"
+          min="0"
+          value="${escapeHtml(leg.price)}"
+          placeholder="0.00"
+          data-leg-field="price"
+          aria-label="${priceLabel} entry ${idx + 1}"
+          required
+        />
+        <button
+          type="button"
+          class="leg-remove-btn"
+          data-remove-leg="${side}"
+          data-leg-index="${idx}"
+          aria-label="Remove ${side} entry ${idx + 1}"
+          ${canRemove ? '' : 'disabled'}
+        >&times;</button>
+      </div>
+    `).join('');
+  }
+
+  function summarizeFormLegs(legs) {
+    let qty = 0;
+    let value = 0;
+    for (const leg of legs) {
+      const q = Math.max(0, Math.floor(Number(leg.quantity) || 0));
+      const p = Math.max(0, Number(leg.price) || 0);
+      qty += q;
+      value = Calc.round2(value + Calc.round2(q * p));
+    }
+    const avg = qty > 0 ? Calc.round2(value / qty) : 0;
+    return { count: legs.length, qty, value, avg };
+  }
+
+  function updateFormLiveSummary() {
+    const buySum = summarizeFormLegs(state.form.buyLegs);
+    const sellSum = summarizeFormLegs(state.form.sellLegs);
+
+    if (dom.buyLegsSummary) {
+      dom.buyLegsSummary.textContent = `${buySum.count} order${buySum.count === 1 ? '' : 's'} • ${buySum.qty} qty • Avg ${formatInr(buySum.avg)}`;
+    }
+    if (dom.sellLegsSummary) {
+      dom.sellLegsSummary.textContent = `${sellSum.count} order${sellSum.count === 1 ? '' : 's'} • ${sellSum.qty} qty • Avg ${formatInr(sellSum.avg)}`;
+    }
+
+    if (dom.qtyMismatchBanner) {
+      if (buySum.qty === sellSum.qty) {
+        dom.qtyMismatchBanner.classList.add('hidden');
+        dom.qtyMismatchBanner.innerHTML = '';
+      } else {
+        dom.qtyMismatchBanner.classList.remove('hidden');
+        const diff = buySum.qty - sellSum.qty;
+        if (diff > 0) {
+          const singleSellBtn = state.form.sellLegs.length === 1
+            ? `<button type="button" class="btn-mini" data-fix-qty="match-single-sell">Set Sell = ${buySum.qty}</button>`
+            : '';
+          dom.qtyMismatchBanner.innerHTML = `
+            <span>Buy (${buySum.qty} qty) &gt; Sell (${sellSum.qty} qty) • ${diff} qty remaining</span>
+            <div class="qty-mismatch-actions">
+              <button type="button" class="btn-mini" data-fix-qty="add-sell">+ Add Sell (${diff})</button>
+              ${singleSellBtn}
+            </div>
+          `;
+        } else {
+          const singleSellBtn = state.form.sellLegs.length === 1 && buySum.qty > 0
+            ? `<button type="button" class="btn-mini" data-fix-qty="match-single-sell">Set Sell = ${buySum.qty}</button>`
+            : '';
+          dom.qtyMismatchBanner.innerHTML = `
+            <span>Sell qty (${sellSum.qty}) exceeds Buy qty (${buySum.qty}) by ${Math.abs(diff)} qty</span>
+            <div class="qty-mismatch-actions">${singleSellBtn}</div>
+          `;
+        }
+      }
+    }
+
+    if (dom.liveCalcPreview) {
+      const previewBuyLegs = state.form.buyLegs.map((l) => ({
+        quantity: Math.max(1, Math.floor(Number(l.quantity) || 0)),
+        price: Math.max(0, Number(l.price) || 0),
+      }));
+      const previewSellLegs = state.form.sellLegs
+        .map((l) => ({
+          quantity: Math.max(0, Math.floor(Number(l.quantity) || 0)),
+          price: Math.max(0, Number(l.price) || 0),
+        }))
+        .filter((l) => l.quantity > 0);
+      const preview = Calc.calculateOptionMetrics({
+        symbol: dom.symbolInput.value || 'NIFTY',
+        strikePrice: dom.strikePriceInput.value || 24500,
+        optionType: dom.optionTypeInput.value || 'CALL',
+        buyOrders: previewBuyLegs,
+        sellOrders: previewSellLegs,
+        status: 'CLOSED',
+        broker: dom.brokerInput.value || 'Dhan',
+        brokeragePerOrder: dom.brokerageOrderInput.value,
+      });
+      const netCls = preview.netPnl > 0 ? 'profit-text' : preview.netPnl < 0 ? 'loss-text' : '';
+      const grossCls = preview.grossPnl > 0 ? 'profit-text' : preview.grossPnl < 0 ? 'loss-text' : '';
+
+      dom.liveCalcPreview.innerHTML = `
+        <div class="live-calc-item">
+          <div class="live-calc-label">Avg Buy → Avg Sell</div>
+          <div class="live-calc-val">${formatInr(preview.buyPrice)} → ${formatInr(preview.sellPrice)}</div>
+        </div>
+        <div class="live-calc-item">
+          <div class="live-calc-label">Est. Charges (${preview.orderCount} orders)</div>
+          <div class="live-calc-val">${formatInr(preview.charges.total)}</div>
+        </div>
+        <div class="live-calc-item">
+          <div class="live-calc-label">Gross P&amp;L</div>
+          <div class="live-calc-val ${grossCls}">${formatInr(preview.grossPnl, { signed: true })}</div>
+        </div>
+        <div class="live-calc-item">
+          <div class="live-calc-label">Est. Net P&amp;L</div>
+          <div class="live-calc-val ${netCls}">${formatInr(preview.netPnl, { signed: true })}</div>
+        </div>
+      `;
+    }
+  }
+
+  function openNewTradeModal() {
+    resetCalculatorForm();
+    dom.tradeModal.classList.remove('hidden');
+    dom.symbolInput.focus();
+  }
+
+  function loadTradeIntoCalculator(trade) {
+    dom.editingTradeId.value = trade.id;
+    dom.formHeading.textContent = `Edit Trade #${trade.id}`;
+    dom.btnSaveTrade.textContent = 'Update Trade';
+
+    if (![...dom.symbolInput.options].some((o) => o.value === trade.symbol)) {
+      const opt = document.createElement('option');
+      opt.value = trade.symbol;
+      opt.textContent = trade.symbol;
+      dom.symbolInput.appendChild(opt);
+    }
+    dom.symbolInput.value = trade.symbol;
+    dom.optionTypeInput.value = trade.optionType;
+    syncSegmentedButtons('data-option-type', trade.optionType);
+    dom.strikePriceInput.value = String(trade.strikePrice);
+
+    const buyOrders = Array.isArray(trade.buyOrders) && trade.buyOrders.length > 0
+      ? trade.buyOrders
+      : [{ quantity: trade.quantity, price: trade.buyPrice }];
+    const sellOrders = Array.isArray(trade.sellOrders) && trade.sellOrders.length > 0
+      ? trade.sellOrders
+      : [{
+          quantity: trade.sellQuantity ?? trade.quantity,
+          price: trade.sellPrice !== null && trade.sellPrice !== undefined ? trade.sellPrice : 0,
+        }];
+
+    state.form.buyLegs = buyOrders.map((leg) => ({
+      quantity: String(leg.quantity),
+      price: String(leg.price),
+    }));
+    state.form.sellLegs = sellOrders.map((leg) => ({
+      quantity: String(leg.quantity),
+      price: String(leg.price),
+    }));
+    renderLegRows('buy');
+    renderLegRows('sell');
+
+    // Add custom broker option dynamically if needed
+    if (![...dom.brokerInput.options].some((o) => o.value === trade.broker)) {
+      const opt = document.createElement('option');
+      opt.value = trade.broker;
+      opt.textContent = trade.broker;
+      dom.brokerInput.appendChild(opt);
+    }
+    dom.brokerInput.value = trade.broker;
+
+    const orderDivisor = Math.max(1, buyOrders.length + sellOrders.length);
+    dom.brokerageOrderInput.value = String(Calc.round2((trade.charges?.brokerage || 20) / orderDivisor));
+
+    dom.entryTimeInput.value = isoToLocalInputValue(trade.entryTime);
+    dom.exitTimeInput.value = trade.exitTime ? isoToLocalInputValue(trade.exitTime) : isoToLocalInputValue();
+    updateFormLiveSummary();
+
+    dom.tradeModal.classList.remove('hidden');
+    dom.symbolInput.focus();
+  }
+
+  // Rendering Ledger
+  function populateFilterDropdowns() {
+    const symbols = Array.from(new Set(state.trades.map((t) => t.symbol))).sort();
+    const brokers = Array.from(new Set(state.trades.map((t) => t.broker))).sort();
+
+    const prevSym = dom.filterSymbol.value;
+    dom.filterSymbol.innerHTML = '<option value="ALL">All Symbols</option>' +
+      symbols.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    if (symbols.includes(prevSym)) dom.filterSymbol.value = prevSym;
+
+    const prevBrk = dom.filterBroker.value;
+    dom.filterBroker.innerHTML = '<option value="ALL">All Brokers</option>' +
+      brokers.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+    if (brokers.includes(prevBrk)) dom.filterBroker.value = prevBrk;
+  }
+
+  function getDayTrades(dateKey = state.filters.date) {
+    return state.trades.filter((t) => getTradeDateKey(t) === dateKey);
+  }
+
+  function getFilteredTrades(dayTrades = getDayTrades(state.filters.date)) {
+    const q = state.filters.search.trim().toLowerCase();
+    const filtered = dayTrades.filter((t) => {
+      if (state.filters.symbol !== 'ALL' && t.symbol !== state.filters.symbol) return false;
+      if (state.filters.broker !== 'ALL' && t.broker !== state.filters.broker) return false;
+      if (q) {
+        const hay = `${t.symbol} ${t.strikePrice} ${t.optionType} ${t.broker}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => Date.parse(b.entryTime) - Date.parse(a.entryTime));
+    return filtered;
+  }
+
+  function getRecordedDayStats() {
+    const dayMap = new Map();
+    for (const trade of state.trades) {
+      const key = getTradeDateKey(trade);
+      if (!key) continue;
+      const entry = dayMap.get(key) || { dateKey: key, count: 0, netPnl: 0 };
+      entry.count += 1;
+      entry.netPnl = Calc.round2(entry.netPnl + (Number(trade.netPnl) || 0));
+      dayMap.set(key, entry);
+    }
+    return dayMap;
+  }
+
+  function renderDateControls(dayStatsMap) {
+    const selectedDate = state.filters.date;
+    if (dom.filterDate) dom.filterDate.value = selectedDate;
+
+    const isToday = selectedDate === state.todayDateKey;
+    if (dom.btnToday) {
+      dom.btnToday.classList.toggle('is-today', isToday);
+      dom.btnToday.textContent = 'Today';
+    }
+
+    let maxNavDate = state.todayDateKey;
+    for (const key of dayStatsMap.keys()) {
+      if (key > maxNavDate) maxNavDate = key;
+    }
+    if (dom.btnNextDay) {
+      dom.btnNextDay.disabled = selectedDate >= maxNavDate;
+    }
+
+    if (!dom.recordedDaysStrip) return;
+    if (state.trades.length === 0) {
+      dom.recordedDaysStrip.classList.add('hidden');
+      dom.recordedDaysStrip.innerHTML = '';
+      return;
+    }
+
+    const sortedRecordedKeys = Array.from(dayStatsMap.keys())
+      .filter((k) => k !== state.todayDateKey)
+      .sort((a, b) => b.localeCompare(a))
+      .slice(0, 20);
+
+    const pillKeys = [state.todayDateKey, ...sortedRecordedKeys];
+    if (!pillKeys.includes(selectedDate) && dayStatsMap.has(selectedDate)) {
+      pillKeys.push(selectedDate);
+    }
+
+    dom.recordedDaysStrip.classList.remove('hidden');
+    dom.recordedDaysStrip.innerHTML = pillKeys.map((key) => {
+      const stats = dayStatsMap.get(key) || { count: 0, netPnl: 0 };
+      const activeClass = key === selectedDate ? 'active' : '';
+      const dotClass = stats.count === 0
+        ? ''
+        : stats.netPnl > 0
+          ? 'profit'
+          : stats.netPnl < 0
+            ? 'loss'
+            : '';
+      const label = key === state.todayDateKey
+        ? 'Today'
+        : formatDateDisplay(key, { short: true });
+      return `
+        <button type="button" class="day-pill ${activeClass}" data-date-key="${escapeHtml(key)}">
+          <span class="day-pill-dot ${dotClass}" aria-hidden="true"></span>
+          <span>${escapeHtml(label)}</span>
+          <span class="day-pill-count tabular">(${stats.count})</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderDaySummary(dayAllTrades, visibleTrades) {
+    if (!dom.daySummary) return;
+    if (state.firebaseStatus !== 'connected') {
+      dom.daySummary.classList.add('hidden');
+      dom.daySummary.innerHTML = '';
+      return;
+    }
+
+    dom.daySummary.classList.remove('hidden');
+    const summary = Calc.computeDaySummary(visibleTrades);
+    const isToday = state.filters.date === state.todayDateKey;
+    const hasSubFilter = state.filters.symbol !== 'ALL' ||
+      state.filters.broker !== 'ALL' ||
+      state.filters.search.trim() !== '';
+
+    const kicker = isToday ? "Today's Total Summary" : 'Day Total Summary';
+    const dateLabel = formatDateDisplay(state.filters.date);
+    const countText = hasSubFilter
+      ? `${summary.tradeCount} of ${dayAllTrades.length} trades • Filtered`
+      : `${summary.tradeCount} trade${summary.tradeCount === 1 ? '' : 's'}`;
+
+    const netCls = summary.netPnl > 0 ? 'profit-text' : summary.netPnl < 0 ? 'loss-text' : '';
+    const grossCls = summary.grossPnl > 0 ? 'profit-text' : summary.grossPnl < 0 ? 'loss-text' : '';
+    const winSubParts = [`${summary.winCount}W`, `${summary.lossCount}L`];
+    if (summary.breakevenCount > 0) winSubParts.push(`${summary.breakevenCount}BE`);
+
+    const chargesCellHtml = summary.tradeCount > 0
+      ? `
+        <button type="button" class="metric-box metric-box-btn" data-action="day-charges">
+          <div class="metric-label">Total Charges</div>
+          <div class="metric-value">${formatInr(summary.charges.total)}</div>
+          <div class="metric-sub">Tap for breakdown ›</div>
+        </button>
+      `
+      : `
+        <div class="metric-box">
+          <div class="metric-label">Total Charges</div>
+          <div class="metric-value">${formatInr(0)}</div>
+          <div class="metric-sub">No trades</div>
+        </div>
+      `;
+
+    dom.daySummary.innerHTML = `
+      <div class="day-summary-top">
+        <div>
+          <div class="day-summary-title-row">
+            <span class="day-summary-kicker">${kicker}</span>
+          </div>
+          <div class="day-summary-date">${escapeHtml(dateLabel)}</div>
+          <div class="day-summary-meta">
+            <span class="meta-pill tabular">${escapeHtml(countText)}</span>
+            ${summary.tradeCount > 0 ? `<span class="meta-pill tabular">${winSubParts.join(' · ')}</span>` : ''}
+          </div>
+        </div>
+        <div class="day-summary-pnl tabular">
+          <div class="day-summary-pnl-label">Total Net P&amp;L</div>
+          <div class="net-pnl-big ${netCls}">${formatInr(summary.netPnl, { signed: true })}</div>
+        </div>
+      </div>
+
+      <div class="day-summary-grid tabular">
+        <div class="metric-box">
+          <div class="metric-label">Gross P&amp;L</div>
+          <div class="metric-value ${grossCls}">${formatInr(summary.grossPnl, { signed: true })}</div>
+          <div class="metric-sub">${summary.tradeCount > 0 ? `${summary.totalQty} total qty` : 'No trades'}</div>
+        </div>
+        ${chargesCellHtml}
+        <div class="metric-box">
+          <div class="metric-label">Win Rate</div>
+          <div class="metric-value">${summary.tradeCount > 0 ? `${summary.winRatePct}%` : '—'}</div>
+          <div class="metric-sub">${summary.tradeCount > 0 ? `${summary.winCount} win${summary.winCount === 1 ? '' : 's'} / ${summary.lossCount} loss${summary.lossCount === 1 ? '' : 'es'}` : 'No settled trades'}</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Turnover</div>
+          <div class="metric-value">${formatInr(summary.turnover)}</div>
+          <div class="metric-sub">Buy ${formatInr(summary.buyValue)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderEmptyState(dayAllTrades, visibleTrades, dayStatsMap) {
+    dom.emptyState.classList.toggle('hidden', visibleTrades.length > 0);
+    const emptyMsg = dom.emptyState.querySelector('p');
+    if (dom.emptyActions) {
+      dom.emptyActions.innerHTML = '';
+      dom.emptyActions.classList.add('hidden');
+    }
+    if (visibleTrades.length > 0 || !emptyMsg) return;
+
+    if (state.firebaseStatus === 'connecting') {
+      emptyMsg.textContent = 'Connecting to Firebase Cloud Firestore…';
+      return;
+    }
+    if (state.firebaseStatus === 'error') {
+      emptyMsg.textContent = `Unable to connect to Firebase Cloud Firestore (${state.firebaseError || 'check network or Firestore rules'}).`;
+      return;
+    }
+
+    if (dayAllTrades.length > 0) {
+      emptyMsg.textContent = `No trades match the current filters on ${formatDateDisplay(state.filters.date)}.`;
+      if (dom.emptyActions) {
+        dom.emptyActions.classList.remove('hidden');
+        dom.emptyActions.innerHTML = '<button type="button" class="btn btn-secondary" data-action="clear-subfilters">Clear Filters</button>';
+      }
+      return;
+    }
+
+    if (state.trades.length === 0) {
+      emptyMsg.textContent = 'No trades recorded yet. Click the + button to add your first trade.';
+      return;
+    }
+
+    const isToday = state.filters.date === state.todayDateKey;
+    emptyMsg.textContent = isToday
+      ? `No trades recorded for today (${formatDateDisplay(state.filters.date)}). Click + to add today's trade.`
+      : `No trades recorded for ${formatDateDisplay(state.filters.date)}.`;
+
+    if (dom.emptyActions) {
+      const recordedKeys = Array.from(dayStatsMap.keys()).sort();
+      const prevKey = recordedKeys.filter((k) => k < state.filters.date).pop();
+      const nextKey = recordedKeys.find((k) => k > state.filters.date);
+      const buttons = [];
+
+      if (prevKey) {
+        const prevCount = dayStatsMap.get(prevKey)?.count || 0;
+        buttons.push(`<button type="button" class="btn btn-secondary" data-jump-date="${escapeHtml(prevKey)}">View ${escapeHtml(formatDateDisplay(prevKey, { short: true }))} (${prevCount})</button>`);
+      }
+      if (nextKey) {
+        const nextCount = dayStatsMap.get(nextKey)?.count || 0;
+        buttons.push(`<button type="button" class="btn btn-secondary" data-jump-date="${escapeHtml(nextKey)}">View ${escapeHtml(formatDateDisplay(nextKey, { short: true }))} (${nextCount})</button>`);
+      }
+      if (!isToday) {
+        buttons.push(`<button type="button" class="btn btn-primary" data-jump-date="${escapeHtml(state.todayDateKey)}">Go to Today</button>`);
+      }
+
+      if (buttons.length > 0) {
+        dom.emptyActions.classList.remove('hidden');
+        dom.emptyActions.innerHTML = buttons.join('');
+      }
+    }
+  }
+
+  function renderLedger() {
+    populateFilterDropdowns();
+    const dayStatsMap = getRecordedDayStats();
+    renderDateControls(dayStatsMap);
+
+    const dayAllTrades = getDayTrades(state.filters.date);
+    const visible = getFilteredTrades(dayAllTrades);
+    renderDaySummary(dayAllTrades, visible);
+
+    const storageLabel = state.firebaseStatus === 'connected'
+      ? 'Cloud Firestore'
+      : state.firebaseStatus === 'connecting'
+        ? 'Connecting to Cloud Firestore…'
+        : `Cloud Firestore unavailable (${state.firebaseError || 'error'})`;
+    const selectedLabel = state.filters.date === state.todayDateKey
+      ? 'Today'
+      : formatDateDisplay(state.filters.date, { short: true });
+    dom.ledgerSubtitle.textContent = state.firebaseStatus === 'connected'
+      ? `${selectedLabel}: ${dayAllTrades.length} trade${dayAllTrades.length === 1 ? '' : 's'} (${state.trades.length} total) • ${storageLabel}`
+      : storageLabel;
+
+    renderEmptyState(dayAllTrades, visible, dayStatsMap);
+
+    const cardsHtml = visible.map((trade) => {
+      const optClass = trade.optionType === 'CALL' ? 'call' : 'put';
+      const optLabel = trade.optionType === 'CALL' ? 'CE' : 'PE';
+      const sellStr = trade.sellPrice === null ? '—' : `₹${Number(trade.sellPrice).toFixed(2)}`;
+      const ptsDiff = trade.sellPrice !== null ? Number(trade.sellPrice) - Number(trade.buyPrice) : null;
+      const ptsStr = ptsDiff === null
+        ? '—'
+        : `${ptsDiff >= 0 ? '+' : ''}${ptsDiff.toFixed(2)} pts`;
+
+      const buyOrders = Array.isArray(trade.buyOrders) && trade.buyOrders.length > 0
+        ? trade.buyOrders
+        : [{ quantity: Number(trade.quantity) || 0, price: Number(trade.buyPrice) || 0 }];
+      const sellOrders = Array.isArray(trade.sellOrders) && trade.sellOrders.length > 0
+        ? trade.sellOrders
+        : trade.sellPrice !== null && trade.sellPrice !== undefined
+          ? [{ quantity: Number(trade.sellQuantity ?? trade.quantity) || 0, price: Number(trade.sellPrice) || 0 }]
+          : [];
+      const isMultiLeg = buyOrders.length > 1 || sellOrders.length > 1;
+      const totalBuyQty = buyOrders.reduce((sum, l) => sum + (Number(l.quantity) || 0), 0) || Number(trade.quantity) || 0;
+      const totalSellQty = sellOrders.reduce((sum, l) => sum + (Number(l.quantity) || 0), 0);
+      const qtyPillText = totalSellQty > 0 && totalBuyQty !== totalSellQty
+        ? `${totalBuyQty}B / ${totalSellQty}S qty`
+        : `${totalBuyQty} qty`;
+
+      const legsStripHtml = isMultiLeg
+        ? `
+          <div class="trade-legs-strip tabular">
+            <div class="trade-legs-row">
+              <span class="legs-tag buy">Buys (${buyOrders.length})</span>
+              <span class="legs-items">${buyOrders.map((l) => `${Number(l.quantity)} @ ₹${Number(l.price).toFixed(2)}`).join(' · ')}</span>
+            </div>
+            ${sellOrders.length > 0 ? `
+              <div class="trade-legs-row">
+                <span class="legs-tag sell">Sells (${sellOrders.length})</span>
+                <span class="legs-items">${sellOrders.map((l) => `${Number(l.quantity)} @ ₹${Number(l.price).toFixed(2)}`).join(' · ')}</span>
+              </div>
+            ` : ''}
+          </div>
+        `
+        : '';
+
+      const pnlClass = trade.netPnl > 0
+        ? 'profit-text'
+        : trade.netPnl < 0
+          ? 'loss-text'
+          : '';
+      const isExpanded = state.expandedTradeIds.has(trade.id);
+      const safeDomId = String(trade.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+
+      return `
+        <article class="trade-card${isExpanded ? ' is-expanded' : ''}" data-trade-id="${escapeHtml(trade.id)}">
+          <button
+            type="button"
+            class="trade-card-toggle"
+            data-action="toggle-details"
+            data-id="${escapeHtml(trade.id)}"
+            aria-expanded="${isExpanded ? 'true' : 'false'}"
+            aria-controls="trade-details-${escapeHtml(safeDomId)}"
+          >
+            <div class="trade-card-identity">
+              <div class="contract-title">
+                <span>${escapeHtml(trade.symbol)} ${escapeHtml(trade.strikePrice)}</span>
+                <span class="opt-tag ${optClass}">${optLabel}</span>
+              </div>
+              <div class="trade-card-meta">
+                <span class="meta-pill">${escapeHtml(trade.broker)}</span>
+                <span class="meta-pill tabular">${escapeHtml(qtyPillText)}</span>
+                ${isMultiLeg ? `<span class="meta-pill meta-pill-accent tabular">${buyOrders.length}B · ${sellOrders.length}S</span>` : ''}
+              </div>
+            </div>
+            <div class="trade-card-summary-right">
+              <div class="trade-card-pnl tabular">
+                <div class="net-pnl-big ${pnlClass}">${formatInr(trade.netPnl, { signed: true })}</div>
+                <div class="gross-pnl-sub">Gross ${formatInr(trade.grossPnl, { signed: true })}</div>
+              </div>
+              <span class="trade-card-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </span>
+            </div>
+          </button>
+
+          <div id="trade-details-${escapeHtml(safeDomId)}" class="trade-card-details${isExpanded ? '' : ' hidden'}">
+            <div class="trade-card-grid tabular">
+              <div class="metric-box">
+                <div class="metric-label">${isMultiLeg ? 'Avg Buy → Avg Sell' : 'Buy → Sell'}</div>
+                <div class="metric-value">₹${Number(trade.buyPrice).toFixed(2)} → ${sellStr}</div>
+                <div class="metric-sub">${ptsStr}</div>
+              </div>
+              <button type="button" class="metric-box metric-box-btn" data-action="charges" data-id="${escapeHtml(trade.id)}">
+                <div class="metric-label">Total Charges</div>
+                <div class="metric-value">${formatInr(trade.charges.total)}</div>
+                <div class="metric-sub">Tap for breakdown ›</div>
+              </button>
+              <div class="metric-box">
+                <div class="metric-label">Entry Time</div>
+                <div class="metric-value">${formatDateTimeShort(trade.entryTime)}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Exit Time</div>
+                <div class="metric-value">${formatDateTimeShort(trade.exitTime)}</div>
+              </div>
+            </div>
+
+            ${legsStripHtml}
+
+            <div class="trade-card-actions">
+              <button type="button" class="act-btn" data-action="edit" data-id="${escapeHtml(trade.id)}">Edit</button>
+              <button type="button" class="act-btn danger" data-action="delete" data-id="${escapeHtml(trade.id)}">Delete</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    dom.tradesList.innerHTML = cardsHtml;
+  }
+
+  function renderChargesModalContent({
+    title,
+    subtitle,
+    sideTitle,
+    buyValue,
+    sellValue,
+    hasSell,
+    charges,
+    grossPnl,
+    netPnl,
+    labels,
+    ordersSectionHtml = '',
+  }) {
+    if (dom.chargesModalTitle) dom.chargesModalTitle.textContent = title;
+    dom.chargesModalSubtitle.textContent = subtitle;
+
+    const netCls = netPnl > 0 ? 'profit-text' : netPnl < 0 ? 'loss-text' : '';
+
+    dom.chargesModalBody.innerHTML = `
+      <div class="charges-split-list tabular">
+        <section class="charges-side-card">
+          <div class="charges-side-head">
+            <span class="charges-side-title">${escapeHtml(sideTitle)}</span>
+            <span class="charges-side-val">Turnover: <strong>${formatInr(buyValue + sellValue)}</strong></span>
+          </div>
+          <div class="charges-row">
+            <span>Buy Value</span>
+            <strong>${formatInr(buyValue)}</strong>
+          </div>
+          <div class="charges-row">
+            <span>Sell Value</span>
+            <strong>${hasSell ? formatInr(sellValue) : '—'}</strong>
+          </div>
+          <div class="charges-row subtotal">
+            <span>${escapeHtml(labels.brokerage || 'Brokerage')}</span>
+            <strong>${formatInr(charges.brokerage)}</strong>
+          </div>
+          <div class="charges-row">
+            <span>${escapeHtml(labels.stt)}</span>
+            <strong>${formatInr(charges.stt)}</strong>
+          </div>
+          <div class="charges-row">
+            <span>${escapeHtml(labels.exchTxn)}</span>
+            <strong>${formatInr(charges.exchangeTxnCharge)}</strong>
+          </div>
+          <div class="charges-row">
+            <span>${escapeHtml(labels.sebi)}</span>
+            <strong>${formatInr(charges.sebiCharge)}</strong>
+          </div>
+          <div class="charges-row">
+            <span>${escapeHtml(labels.stampDuty)}</span>
+            <strong>${formatInr(charges.stampDuty)}</strong>
+          </div>
+          <div class="charges-row">
+            <span>${escapeHtml(labels.gst)}</span>
+            <strong>${formatInr(charges.gst)}</strong>
+          </div>
+          <div class="charges-row subtotal">
+            <span>Total Charges</span>
+            <strong>${formatInr(charges.total)}</strong>
+          </div>
+          <div class="charges-row">
+            <span>Gross P&amp;L</span>
+            <strong>${formatInr(grossPnl, { signed: true })}</strong>
+          </div>
+          <div class="charges-row subtotal">
+            <span>Net P&amp;L</span>
+            <strong class="${netCls}">${formatInr(netPnl, { signed: true })}</strong>
+          </div>
+        </section>
+        ${ordersSectionHtml}
+      </div>
+    `;
+
+    dom.chargesModal.classList.remove('hidden');
+  }
+
+  function openChargesModal(trade) {
+    const split = Calc.computeLegSplitCharges(trade);
+    const optLabel = trade.optionType === 'CALL' ? 'CE' : 'PE';
+    const isMultiLeg = split.buyOrders.length > 1 || split.sellOrders.length > 1;
+    const qtySubtitle = split.hasSell && split.buyOrders.length && split.sellOrders.length && trade.buyQuantity && trade.sellQuantity && trade.buyQuantity !== trade.sellQuantity
+      ? `${trade.buyQuantity}B / ${trade.sellQuantity}S qty`
+      : `${trade.quantity} qty`;
+
+    let ordersSectionHtml = '';
+    if (isMultiLeg) {
+      const buyRows = split.buyOrders.map((l, idx) => `
+        <div class="charges-row">
+          <span>Buy #${idx + 1} (${l.quantity} @ ₹${Number(l.price).toFixed(2)})</span>
+          <strong>${formatInr(Calc.round2(l.quantity * l.price))}</strong>
+        </div>
+      `).join('');
+      const sellRows = split.sellOrders.map((l, idx) => `
+        <div class="charges-row">
+          <span>Sell #${idx + 1} (${l.quantity} @ ₹${Number(l.price).toFixed(2)})</span>
+          <strong>${formatInr(Calc.round2(l.quantity * l.price))}</strong>
+        </div>
+      `).join('');
+      ordersSectionHtml = `
+        <section class="charges-side-card">
+          <div class="charges-side-head">
+            <span class="charges-side-title">Executed Orders</span>
+            <span class="charges-side-val"><strong>${split.totalOrderCount}</strong> total orders</span>
+          </div>
+          ${buyRows}
+          ${sellRows}
+        </section>
+      `;
+    }
+
+    renderChargesModalContent({
+      title: 'Charges Breakdown',
+      subtitle: `${trade.symbol} ${trade.strikePrice} ${optLabel} • ${qtySubtitle} • ${trade.broker}`,
+      sideTitle: 'Summary (Buy & Sell)',
+      buyValue: split.buyValue,
+      sellValue: split.sellValue,
+      hasSell: split.hasSell,
+      charges: split.combined,
+      grossPnl: trade.grossPnl,
+      netPnl: trade.netPnl,
+      labels: {
+        brokerage: `Brokerage (${split.totalOrderCount} order${split.totalOrderCount === 1 ? '' : 's'})`,
+        stt: `STT (${split.ratesPct.sttSellPct}% sell)`,
+        exchTxn: `${split.exchange} Txn (${split.ratesPct.exchTxnPct}%)`,
+        sebi: `SEBI Fee (${split.ratesPct.sebiPct}%)`,
+        stampDuty: `Stamp Duty (${split.ratesPct.stampDutyBuyPct}% buy)`,
+        gst: `GST (${split.ratesPct.gstPct}%)`,
+      },
+      ordersSectionHtml,
+    });
+  }
+
+  function openDayChargesModal(trades, dateKey) {
+    const summary = Calc.computeDaySummary(trades);
+    renderChargesModalContent({
+      title: 'Day Charges Breakdown',
+      subtitle: `${formatDateDisplay(dateKey)} • ${summary.tradeCount} trade${summary.tradeCount === 1 ? '' : 's'}`,
+      sideTitle: 'Day Total (All Trades)',
+      buyValue: summary.buyValue,
+      sellValue: summary.sellValue,
+      hasSell: summary.sellValue > 0 || summary.tradeCount > 0,
+      charges: summary.charges,
+      grossPnl: summary.grossPnl,
+      netPnl: summary.netPnl,
+      labels: {
+        stt: 'STT',
+        exchTxn: 'Exchange Txn',
+        sebi: 'SEBI Fee',
+        stampDuty: 'Stamp Duty',
+        gst: 'GST',
+      },
+    });
+  }
+
+  function renderAll() {
+    renderLedger();
+  }
+
+  function syncFormLegsFromDom(side) {
+    const listEl = side === 'buy' ? dom.buyLegsList : dom.sellLegsList;
+    const legs = side === 'buy' ? state.form.buyLegs : state.form.sellLegs;
+    if (!listEl || typeof listEl.querySelectorAll !== 'function') return;
+    listEl.querySelectorAll('[data-leg-index]').forEach((row) => {
+      const idx = Number(row.getAttribute('data-leg-index'));
+      if (!Number.isInteger(idx) || !legs[idx]) return;
+      const qtyInput = row.querySelector('input[data-leg-field="quantity"]');
+      const priceInput = row.querySelector('input[data-leg-field="price"]');
+      if (qtyInput) legs[idx].quantity = qtyInput.value;
+      if (priceInput) legs[idx].price = priceInput.value;
+    });
+  }
+
+  function validateFormLegs(legs, label) {
+    const parsed = [];
+    for (let i = 0; i < legs.length; i += 1) {
+      const rawQty = String(legs[i]?.quantity ?? '').trim();
+      const qty = Number(rawQty);
+      if (rawQty === '' || !Number.isFinite(qty) || qty <= 0 || !Number.isInteger(qty)) {
+        return { ok: false, error: `Please enter a positive integer quantity for ${label} #${i + 1}`, index: i, field: 'quantity' };
+      }
+      const rawPrice = String(legs[i]?.price ?? '').trim();
+      const price = Number(rawPrice);
+      if (rawPrice === '' || !Number.isFinite(price) || price < 0) {
+        return { ok: false, error: `Please enter a valid non-negative price for ${label} #${i + 1}`, index: i, field: 'price' };
+      }
+      parsed.push({ quantity: qty, price: Calc.round2(price) });
+    }
+    return { ok: true, legs: parsed };
+  }
+
+  function focusLegField(side, index, field) {
+    const listEl = side === 'buy' ? dom.buyLegsList : dom.sellLegsList;
+    if (!listEl || typeof listEl.querySelector !== 'function') return;
+    const input = listEl.querySelector(`[data-leg-index="${index}"] input[data-leg-field="${field}"]`);
+    if (input && typeof input.focus === 'function') input.focus();
+  }
+
+  // Event Binding
+  function bindEvents() {
+    // Segmented Option Type
+    document.querySelectorAll('[data-option-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-option-type');
+        dom.optionTypeInput.value = val;
+        syncSegmentedButtons('data-option-type', val);
+        updateFormLiveSummary();
+      });
+    });
+
+    dom.symbolInput.addEventListener('change', updateFormLiveSummary);
+    dom.strikePriceInput.addEventListener('input', updateFormLiveSummary);
+    dom.brokerageOrderInput.addEventListener('input', updateFormLiveSummary);
+
+    dom.brokerInput.addEventListener('change', () => {
+      const preset = Calc.BROKER_PRESETS[dom.brokerInput.value];
+      if (preset) {
+        dom.brokerageOrderInput.value = String(preset.brokeragePerOrder);
+      }
+      updateFormLiveSummary();
+    });
+
+    function handleLegInput(side, e) {
+      const input = e.target?.closest?.('input[data-leg-field]');
+      if (!input) return;
+      const row = input.closest('[data-leg-index]');
+      if (!row) return;
+      const idx = Number(row.getAttribute('data-leg-index'));
+      const field = input.getAttribute('data-leg-field');
+      const legs = side === 'buy' ? state.form.buyLegs : state.form.sellLegs;
+      if (!legs[idx] || (field !== 'quantity' && field !== 'price')) return;
+      legs[idx][field] = input.value;
+      updateFormLiveSummary();
+    }
+
+    function handleLegClick(side, e) {
+      const btn = e.target?.closest?.('button[data-remove-leg]');
+      if (!btn) return;
+      const legs = side === 'buy' ? state.form.buyLegs : state.form.sellLegs;
+      if (legs.length <= 1) return;
+      const idx = Number(btn.getAttribute('data-leg-index'));
+      if (!Number.isInteger(idx) || idx < 0 || idx >= legs.length) return;
+      legs.splice(idx, 1);
+      renderLegRows(side);
+      updateFormLiveSummary();
+    }
+
+    dom.buyLegsList.addEventListener('input', (e) => handleLegInput('buy', e));
+    dom.buyLegsList.addEventListener('click', (e) => handleLegClick('buy', e));
+    dom.sellLegsList.addEventListener('input', (e) => handleLegInput('sell', e));
+    dom.sellLegsList.addEventListener('click', (e) => handleLegClick('sell', e));
+
+    dom.btnAddBuyLeg.addEventListener('click', () => {
+      syncFormLegsFromDom('buy');
+      const last = state.form.buyLegs[state.form.buyLegs.length - 1];
+      state.form.buyLegs.push({
+        quantity: last?.quantity || '75',
+        price: '',
+      });
+      renderLegRows('buy');
+      updateFormLiveSummary();
+      focusLegField('buy', state.form.buyLegs.length - 1, 'price');
+    });
+
+    dom.btnAddSellLeg.addEventListener('click', () => {
+      syncFormLegsFromDom('buy');
+      syncFormLegsFromDom('sell');
+      const buySum = summarizeFormLegs(state.form.buyLegs);
+      const sellSum = summarizeFormLegs(state.form.sellLegs);
+      const remaining = buySum.qty - sellSum.qty;
+      const last = state.form.sellLegs[state.form.sellLegs.length - 1];
+      state.form.sellLegs.push({
+        quantity: remaining > 0 ? String(remaining) : (last?.quantity || '75'),
+        price: '',
+      });
+      renderLegRows('sell');
+      updateFormLiveSummary();
+      focusLegField('sell', state.form.sellLegs.length - 1, 'price');
+    });
+
+    dom.qtyMismatchBanner.addEventListener('click', (e) => {
+      const btn = e.target?.closest?.('button[data-fix-qty]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-fix-qty');
+      syncFormLegsFromDom('buy');
+      syncFormLegsFromDom('sell');
+      const buySum = summarizeFormLegs(state.form.buyLegs);
+      const sellSum = summarizeFormLegs(state.form.sellLegs);
+
+      if (action === 'add-sell') {
+        const diff = buySum.qty - sellSum.qty;
+        if (diff <= 0) return;
+        state.form.sellLegs.push({ quantity: String(diff), price: '' });
+        renderLegRows('sell');
+        updateFormLiveSummary();
+        focusLegField('sell', state.form.sellLegs.length - 1, 'price');
+      } else if (action === 'match-single-sell' && state.form.sellLegs.length === 1 && buySum.qty > 0) {
+        state.form.sellLegs[0].quantity = String(buySum.qty);
+        renderLegRows('sell');
+        updateFormLiveSummary();
+      }
+    });
+
+    // Save / Update Trade
+    dom.tradeForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      syncFormLegsFromDom('buy');
+      syncFormLegsFromDom('sell');
+
+      const editingId = dom.editingTradeId.value;
+      const buyCheck = validateFormLegs(state.form.buyLegs, 'Buy');
+      if (!buyCheck.ok) {
+        showToast(buyCheck.error);
+        focusLegField('buy', buyCheck.index, buyCheck.field);
+        return;
+      }
+
+      const sellCheck = validateFormLegs(state.form.sellLegs, 'Sell');
+      if (!sellCheck.ok) {
+        showToast(sellCheck.error);
+        focusLegField('sell', sellCheck.index, sellCheck.field);
+        return;
+      }
+
+      const totalBuyQty = buyCheck.legs.reduce((sum, l) => sum + l.quantity, 0);
+      const totalSellQty = sellCheck.legs.reduce((sum, l) => sum + l.quantity, 0);
+      if (totalSellQty > totalBuyQty) {
+        showToast(`Total sell qty (${totalSellQty}) cannot exceed total buy qty (${totalBuyQty})`);
+        return;
+      }
+
+      const metrics = Calc.calculateOptionMetrics({
+        symbol: dom.symbolInput.value,
+        strikePrice: dom.strikePriceInput.value,
+        optionType: dom.optionTypeInput.value,
+        buyOrders: buyCheck.legs,
+        sellOrders: sellCheck.legs,
+        status: 'CLOSED',
+        broker: dom.brokerInput.value,
+        brokeragePerOrder: dom.brokerageOrderInput.value,
+      });
+
+      if (!metrics.symbol) {
+        showToast('Please select a valid symbol');
+        dom.symbolInput.focus();
+        return;
+      }
+      if (metrics.strikePrice <= 0) {
+        showToast('Please enter a positive strike price');
+        dom.strikePriceInput.focus();
+        return;
+      }
+
+      const payload = {
+        symbol: metrics.symbol,
+        strikePrice: metrics.strikePrice,
+        optionType: metrics.optionType,
+        quantity: metrics.quantity,
+        buyQuantity: metrics.buyQuantity,
+        sellQuantity: metrics.sellQuantity,
+        buyOrders: metrics.buyOrders,
+        sellOrders: metrics.sellOrders,
+        orderCount: metrics.orderCount,
+        buyValue: metrics.buyValue,
+        sellValue: metrics.sellValue,
+        buyPrice: metrics.buyPrice,
+        sellPrice: metrics.sellPrice,
+        status: 'CLOSED',
+        broker: metrics.broker,
+        charges: metrics.charges,
+        grossPnl: metrics.grossPnl,
+        netPnl: metrics.netPnl,
+        entryTime: localInputValueToIso(dom.entryTimeInput.value),
+        exitTime: localInputValueToIso(dom.exitTimeInput.value),
+      };
+
+      try {
+        let savedTrade;
+        if (editingId) {
+          savedTrade = await dbUpdateTrade(editingId, payload);
+          showToast(`Updated trade #${editingId}`);
+        } else {
+          savedTrade = await dbCreateTrade(payload);
+          showToast(`Saved trade #${savedTrade.id} to Firebase`);
+        }
+        const savedDateKey = getTradeDateKey(savedTrade);
+        if (savedDateKey) {
+          setSelectedDate(savedDateKey, { render: false });
+        }
+        dom.tradeModal.classList.add('hidden');
+        resetCalculatorForm();
+        renderAll();
+      } catch (err) {
+        showToast(`Save failed: ${err.message}`);
+      }
+    });
+
+    dom.fabNewTrade.addEventListener('click', openNewTradeModal);
+    dom.btnResetForm.addEventListener('click', resetCalculatorForm);
+
+    // Date Navigation (Day-by-Day Only)
+    dom.btnPrevDay.addEventListener('click', () => {
+      setSelectedDate(shiftDateKey(state.filters.date, -1));
+    });
+
+    dom.btnNextDay.addEventListener('click', () => {
+      setSelectedDate(shiftDateKey(state.filters.date, 1));
+    });
+
+    dom.btnToday.addEventListener('click', () => {
+      state.todayDateKey = formatDateKey(new Date());
+      setSelectedDate(state.todayDateKey);
+    });
+
+    dom.filterDate.addEventListener('change', () => {
+      setSelectedDate(dom.filterDate.value);
+    });
+
+    dom.recordedDaysStrip.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-date-key]');
+      if (!btn) return;
+      setSelectedDate(btn.getAttribute('data-date-key'));
+    });
+
+    dom.daySummary.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action="day-charges"]');
+      if (!btn) return;
+      const visible = getFilteredTrades();
+      if (visible.length === 0) return;
+      openDayChargesModal(visible, state.filters.date);
+    });
+
+    dom.emptyActions.addEventListener('click', (e) => {
+      const jumpBtn = e.target.closest('button[data-jump-date]');
+      if (jumpBtn) {
+        setSelectedDate(jumpBtn.getAttribute('data-jump-date'));
+        return;
+      }
+      const clearBtn = e.target.closest('button[data-action="clear-subfilters"]');
+      if (clearBtn) {
+        state.filters.search = '';
+        state.filters.symbol = 'ALL';
+        state.filters.broker = 'ALL';
+        dom.searchInput.value = '';
+        dom.filterSymbol.value = 'ALL';
+        dom.filterBroker.value = 'ALL';
+        renderLedger();
+      }
+    });
+
+    // Filters
+    dom.searchInput.addEventListener('input', () => {
+      state.filters.search = dom.searchInput.value;
+      renderLedger();
+    });
+
+    dom.filterSymbol.addEventListener('change', () => {
+      state.filters.symbol = dom.filterSymbol.value;
+      renderLedger();
+    });
+
+    dom.filterBroker.addEventListener('change', () => {
+      state.filters.broker = dom.filterBroker.value;
+      renderLedger();
+    });
+
+    // Trade Card Actions
+    dom.tradesList.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const id = btn.getAttribute('data-id');
+      const trade = state.trades.find((t) => t.id === id);
+      if (!trade) return;
+
+      if (action === 'toggle-details') {
+        const nextExpanded = !state.expandedTradeIds.has(id);
+        if (nextExpanded) {
+          state.expandedTradeIds.add(id);
+        } else {
+          state.expandedTradeIds.delete(id);
+        }
+        const card = typeof btn.closest === 'function' ? btn.closest('.trade-card') : null;
+        const detailsEl = card && typeof card.querySelector === 'function'
+          ? card.querySelector('.trade-card-details')
+          : null;
+        if (card && detailsEl && typeof btn.setAttribute === 'function') {
+          card.classList.toggle('is-expanded', nextExpanded);
+          btn.setAttribute('aria-expanded', String(nextExpanded));
+          detailsEl.classList.toggle('hidden', !nextExpanded);
+        } else {
+          renderLedger();
+        }
+      } else if (action === 'charges') {
+        openChargesModal(trade);
+      } else if (action === 'edit') {
+        loadTradeIntoCalculator(trade);
+      } else if (action === 'delete') {
+        const label = `${trade.symbol} ${trade.strikePrice} ${trade.optionType}`;
+        if (!window.confirm(`Delete trade "${label}" (#${id})?`)) return;
+        try {
+          await dbDeleteTrade(id);
+          state.expandedTradeIds.delete(id);
+          if (dom.editingTradeId.value === id) resetCalculatorForm();
+          renderAll();
+          showToast(`Deleted trade #${id}`);
+        } catch (err) {
+          showToast(`Delete failed: ${err.message}`);
+        }
+      }
+    });
+
+    // Modal close buttons & backdrop click
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const modalId = btn.getAttribute('data-close-modal');
+        document.getElementById(modalId).classList.add('hidden');
+      });
+    });
+
+    [dom.tradeModal, dom.chargesModal].forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.add('hidden');
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        dom.tradeModal.classList.add('hidden');
+        dom.chargesModal.classList.add('hidden');
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncCurrentDateRollover();
+    });
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('focus', syncCurrentDateRollover);
+    }
+  }
+
+  async function boot() {
+    cacheDom();
+    bindEvents();
+    state.todayDateKey = formatDateKey(new Date());
+    setSelectedDate(state.todayDateKey, { render: false });
+    resetCalculatorForm();
+    await connectFirebase();
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+})();
+  </script>
+</body>
+</html>
